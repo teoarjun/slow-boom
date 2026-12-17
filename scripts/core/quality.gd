@@ -1,9 +1,10 @@
 class_name Quality
 extends Node
-## Watches the real frame rate during a mission and steps quality down when it is low.
+## Low / Medium / High presets. Until the player picks one, a slow phone steps down by itself.
 
+enum { LOW, MEDIUM, HIGH }
+const NAMES := ["कम", "मध्यम", "ऊँची"]
 const MIN_FPS := 48.0
-const MAX_LEVEL := 3
 
 var level: Level
 var _frames := 0
@@ -12,16 +13,16 @@ var _warm := 1.5  ## ignore loading hitches
 
 
 func _ready() -> void:
-	apply(level)
+	apply(get_viewport())
 
 
-static func apply(l: Level) -> void:
+## Only Low renders 3D below native resolution.
+static func apply(vp: Viewport) -> void:
 	var q := Game.quality
-	var vp := l.get_viewport()
-	vp.msaa_3d = Viewport.MSAA_2X if q < 1 else Viewport.MSAA_DISABLED
-	vp.scaling_3d_scale = 1.0 if q < 2 else 0.75
-	for s: DirectionalLight3D in l.find_children("*", "DirectionalLight3D", true, false):
-		s.shadow_enabled = q < 3
+	vp.msaa_3d = Viewport.MSAA_2X if q == LOW else Viewport.MSAA_4X
+	vp.scaling_3d_scale = 0.75 if q == LOW else 1.0
+	for s: DirectionalLight3D in vp.find_children("*", "DirectionalLight3D", true, false):
+		s.shadow_enabled = q == HIGH
 
 
 func _process(delta: float) -> void:
@@ -42,8 +43,8 @@ func _process(delta: float) -> void:
 	var fps := _frames / _t
 	_frames = 0
 	_t = 0.0
-	if fps < MIN_FPS and Game.quality < MAX_LEVEL:
-		Game.quality += 1
-		apply(level)
+	if fps < MIN_FPS and Game.quality > LOW and not Game.quality_chosen:
+		Game.quality -= 1
+		apply(get_viewport())
 		Game.save()
 		print("Quality -> %d (%.0f fps)" % [Game.quality, fps])

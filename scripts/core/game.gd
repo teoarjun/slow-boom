@@ -11,7 +11,8 @@ const LAYER_HOSTAGE := 16
 var avatar_id := 0
 var best_stars := {}
 var sensitivity := 1.0
-var quality := 0  ## 0 = full ... 3 = fastest; drops by itself on slow GPUs
+var quality := 2  ## Quality.LOW / MEDIUM / HIGH
+var quality_chosen := false  ## the player picked it, so never change it for them
 var testing := false  ## automated tests: never grab the mouse, never write the save file
 var touch_move := Vector2.ZERO
 var touch_boost := false
@@ -37,10 +38,13 @@ func _ready() -> void:
 	var mb := InputEventMouseButton.new()
 	mb.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("fire", mb)
+	if "--touch" in OS.get_cmdline_user_args():  # phone preview on a PC: the mouse is a finger
+		Input.emulate_touch_from_mouse = true
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE) == OK:
 		avatar_id = clampi(cfg.get_value("player", "avatar", 0), 0, AvatarDefs.HEROES.size() - 1)
-		quality = cfg.get_value("video", "quality", 0)
+		quality = cfg.get_value("video", "preset", 2)
+		quality_chosen = cfg.get_value("video", "chosen", false)
 		best_stars = cfg.get_value("player", "stars", {})
 
 
@@ -50,7 +54,8 @@ func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("player", "avatar", avatar_id)
 	cfg.set_value("player", "stars", best_stars)
-	cfg.set_value("video", "quality", quality)
+	cfg.set_value("video", "preset", quality)
+	cfg.set_value("video", "chosen", quality_chosen)
 	cfg.save(SAVE)
 
 

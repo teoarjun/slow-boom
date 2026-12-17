@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8n7f3r0ty37i"
-path="res://.godot/imported/jacket_n.png-d530849b881277a92e9c987d86260b34.ctex"
+path.s3tc="res://.godot/imported/jacket_n.png-d530849b881277a92e9c987d86260b34.s3tc.ctex"
+path.etc2="res://.godot/imported/jacket_n.png-d530849b881277a92e9c987d86260b34.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/characters/meera/jacket_n.png"
-dest_files=["res://.godot/imported/jacket_n.png-d530849b881277a92e9c987d86260b34.ctex"]
+dest_files=["res://.godot/imported/jacket_n.png-d530849b881277a92e9c987d86260b34.s3tc.ctex", "res://.godot/imported/jacket_n.png-d530849b881277a92e9c987d86260b34.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

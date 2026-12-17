@@ -35,7 +35,7 @@ func _ready() -> void:
 			l = Level.new()
 			l.id = s[0]
 			add_child(l)
-			Quality.apply(l)
+			Quality.apply(get_viewport())
 			l.start()
 			l.time_left = 999.0
 		l.player.global_position = s[2]
