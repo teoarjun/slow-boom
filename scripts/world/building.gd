@@ -41,7 +41,7 @@ func _ready() -> void:
 		add_child(_sign)
 	_view = MeshInstance3D.new()
 	_fine = MeshInstance3D.new()
-	_fine.visibility_range_end = 42.0
+	_fine.visibility_range_end = 32.0
 	for n: MeshInstance3D in [_view, _fine]:
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # shade is baked, see Level.bake_shade
 		add_child(n)

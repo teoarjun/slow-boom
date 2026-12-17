@@ -80,7 +80,7 @@ func _scene() -> void:
 	add_child(doors)
 	LevelData._skyline(self, rng, Vector3(0, 0, -40), 110)
 	var ck := MeshKit.new()
-	Vehicle.coupe(ck, Color("c9ccd0"))
+	Vehicle.coupe(ck, Color("ff5a4a"))
 	var car := ck.node(true)
 	car.position = Vector3(2.35, 0.05, -1.75)
 	car.rotation.y = 2.55
@@ -98,15 +98,17 @@ func _scene() -> void:
 	_holo.add_child(pk.node())
 	var orb := MeshKit.new()
 	orb.ball(Vector3(0, 0.235, 0), Vector3.ONE * 0.205, Color.WHITE, 28, 18)
-	_holo.add_child(_ghost(orb, 0.02, 0.55, 60.0))
+	var bubble := _ghost(orb, 0.10, 0.6, 60.0)
+	bubble.material_override.render_priority = 1  # after the model inside it
+	_holo.add_child(bubble)
 	var cone := MeshKit.new()
 	cone.cyl(Vector3(0, 0.055, 0), 0.03, 0.12, 0.09, Color.WHITE, Vector3.ZERO, 20)
-	_holo.add_child(_ghost(cone, 0.12, 0.5, 200.0))
+	_holo.add_child(_ghost(cone, 0.35, 0.5, 200.0))
 	var kits := [Gate.stonework(), Landmarks.chhatri_kit(Transform3D.IDENTITY), MeshKit.new()]
 	LevelData.plane_kit(kits[2], Transform3D.IDENTITY)
 	var sizes := [0.0155, 0.018, 0.0165]
 	for i in 3:
-		var m := _ghost(kits[i], 0.3, 0.8, 320.0)
+		var m := _ghost(kits[i], 0.85, 0.5, 320.0)
 		m.scale = Vector3.ONE * sizes[i]
 		m.position.y = [0.135, 0.085, 0.185][i]
 		m.rotation.x = 0.3 if i == 2 else 0.08
@@ -141,33 +143,31 @@ func _ui() -> void:
 	add_child(ui)
 	var root := Ui.full(Control.new())
 	ui.add_child(root)
-	root.add_child(Ui.vignette(0.7))
-	var left := Ui.shade(Vector2(0, 0.5), Vector2(1, 0.5), 0.97)
-	left.anchor_right = 0.56
+	var left := Ui.shade(Vector2(0, 0.5), Vector2(1, 0.5), 0.72)
+	left.anchor_right = 0.5
 	root.add_child(left)
-	var deep := Ui.shade(Vector2(0, 0.5), Vector2(1, 0.5), 0.9)
-	deep.anchor_right = 0.4
-	root.add_child(deep)
-	var foot := Ui.shade(Vector2(0.5, 1), Vector2(0.5, 0), 0.96)
-	foot.anchor_top = 0.7
-	root.add_child(foot)
 	var x := Ui.MARGIN
-	root.add_child(Ui.place(Ui.label("पुणे  ·  आज की रात", 20, Ui.TEAL), Vector2.ZERO, Vector2(x, 52), Vector2(400, 28)))
-	root.add_child(Ui.place(Ui.label("स्लो-बूम", 104, Ui.IVORY, 700), Vector2.ZERO, Vector2(x - 4, 72), Vector2(560, 128)))
-	root.add_child(Ui.place(Ui.rule(56), Vector2.ZERO, Vector2(x, 206), Vector2(56, 2)))
-	root.add_child(Ui.place(Ui.label("एक मिसाइल। धीमा वक़्त।", 24, Ui.DIM, 500), Vector2.ZERO, Vector2(x, 216), Vector2(460, 34)))
+	var title := Ui.label("स्लो-बूम", 112, Ui.AMBER, 700)
+	title.add_theme_constant_override("outline_size", 26)
+	title.rotation = -0.035
+	root.add_child(Ui.place(title, Vector2.ZERO, Vector2(x - 4, 46), Vector2(560, 140)))
+	root.add_child(Ui.place(Ui.label("एक मिसाइल। धीमा वक़्त। पूरा पुणे!", 26, Ui.IVORY, 600), Vector2.ZERO, Vector2(x, 186), Vector2(520, 38)))
 	for i in LevelData.COUNT:
 		var b := _row(i)
-		root.add_child(Ui.place(b, Vector2(0, 0.5), Vector2(x - 20, -78 + i * 76), Vector2(440, 70)))
+		root.add_child(Ui.place(b, Vector2(0, 0.5), Vector2(x, -108 + i * 86), Vector2(440, 76)))
 		_rows.append(b)
-	var play := Ui.button("मिशन शुरू करो", true, 28)
+	var play := Ui.button("मिशन शुरू करो", true, 32)
 	play.pressed.connect(func(): start.emit(selected))
-	root.add_child(Ui.place(play, Vector2(0, 1), Vector2(x, -186), Vector2(260, 60)))
+	root.add_child(Ui.place(play, Vector2(0, 1), Vector2(x, -176), Vector2(300, 72)))
 	play.grab_focus.call_deferred()
 	# Agent picker, under the hero
 	var mid := 242.0
+	var plate := Panel.new()
+	plate.add_theme_stylebox_override("panel", Ui.box(Color(Ui.INK, 0.85), Color.TRANSPARENT, 0, 5))
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(Ui.place(plate, Vector2(0.5, 1), Vector2(mid - 136, -146), Vector2(272, 108)))
 	_name = Ui.label("", 34, Ui.IVORY, 700, HORIZONTAL_ALIGNMENT_CENTER)
-	root.add_child(Ui.place(_name, Vector2(0.5, 1), Vector2(mid - 150, -134), Vector2(300, 40)))
+	root.add_child(Ui.place(_name, Vector2(0.5, 1), Vector2(mid - 150, -142), Vector2(300, 44)))
 	_role = Ui.label("", 19, Ui.DIM, 500, HORIZONTAL_ALIGNMENT_CENTER)
 	root.add_child(Ui.place(_role, Vector2(0.5, 1), Vector2(mid - 150, -98), Vector2(300, 26)))
 	for s in [-1, 1]:
@@ -176,25 +176,34 @@ func _ui() -> void:
 		b.tooltip_text = "पिछला एजेंट" if s < 0 else "अगला एजेंट"
 		b.draw.connect(func():
 			var c := b.size * 0.5
-			b.draw_polyline(PackedVector2Array([c + Vector2(-4 * s, -9), c + Vector2(5 * s, 0), c + Vector2(-4 * s, 9)]), Ui.IVORY, 2.0, true))
+			b.draw_polyline(PackedVector2Array([c + Vector2(-4 * s, -9), c + Vector2(5 * s, 0), c + Vector2(-4 * s, 9)]), Ui.IVORY, 5.0, true))
 		b.pressed.connect(_change.bind(s))
-		root.add_child(Ui.place(b, Vector2(0.5, 1), Vector2(mid + s * 176 - 24, -126), Vector2(48, 48)))
+		root.add_child(Ui.place(b, Vector2(0.5, 1), Vector2(mid + s * 176 - 30, -136), Vector2(60, 60)))
 	_dots = Control.new()
 	_dots.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dots.draw.connect(func():
 		for i in AvatarDefs.HEROES.size():
-			_dots.draw_rect(Rect2(i * 26, 0, 20, 2), Ui.TEAL if i == Game.avatar_id else Color(Ui.IVORY, 0.28)))
+			_dots.draw_circle(Vector2(13 + i * 26, 3), 6, Ui.INK)
+			_dots.draw_circle(Vector2(13 + i * 26, 3), 4, Ui.AMBER if i == Game.avatar_id else Ui.DIM))
 	root.add_child(Ui.place(_dots, Vector2(0.5, 1), Vector2(mid - 62, -64), Vector2(130, 4)))
+	var gfx := Ui.choice(Quality.NAMES, Game.quality, func(q: int):
+		Game.quality = q
+		Game.quality_chosen = true
+		Quality.apply(get_viewport())
+		Game.save()
+		Sfx.play("beep", -14.0))
+	root.add_child(Ui.place(gfx, Vector2(1, 0), Vector2(-Ui.MARGIN - 288, 40), Vector2(288, 46)))
+	root.add_child(Ui.place(Ui.label("ग्राफ़िक्स", 22, Ui.IVORY, 600, HORIZONTAL_ALIGNMENT_RIGHT), Vector2(1, 0), Vector2(-Ui.MARGIN - 288 - 172, 42), Vector2(160, 40)))
 	var keys := HBoxContainer.new()
 	keys.add_theme_constant_override("separation", 22)
-	var hints := [["WASD", "चलो"], ["Shift", "तेज़"], ["Space", "कूदो"], ["माउस", "निशाना / मिसाइल मोड़ो"], ["क्लिक", "मिसाइल, फिर धमाका"], ["V", "चेहरा"], ["R", "फिर से"], ["Esc", "मेन्यू"]]
+	var hints := [["WASD", "चलो"], ["Shift", "तेज़"], ["Space", "कूदो"], ["क्लिक", "मिसाइल, फिर धमाका"], ["R", "फिर से"]]
 	if Game.is_touch():
 		hints = [["बायाँ अंगूठा", "चलो"], ["दायाँ अंगूठा", "देखो / मिसाइल मोड़ो"]]
 	for h in hints:
 		keys.add_child(Ui.key_hint(h[0], h[1]))
-	root.add_child(Ui.place(keys, Vector2(0, 1), Vector2(x, -44), Vector2(900, 26)))
+	root.add_child(Ui.place(keys, Vector2(0, 1), Vector2(x, -76), Vector2(700, 30)))
 	var black := ColorRect.new()
-	black.color = Ui.INK
+	black.color = Ui.TEAL
 	Ui.full(black)
 	root.add_child(black)
 	create_tween().tween_property(black, "color:a", 0.0, 0.45)
@@ -208,18 +217,15 @@ func _row(i: int) -> Button:
 	b.draw.connect(func():
 		var on := i == selected
 		var hot := b.is_hovered() or b.has_focus()
-		if on or hot:
-			var c := Color(Ui.TEAL, 0.2 if on else 0.09)
-			var z := b.size
-			b.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(z.x, 0), z, Vector2(0, z.y)]), PackedColorArray([c, Color(c, 0), Color(c, 0), c]))
-		if on:
-			b.draw_rect(Rect2(0, 0, 3, b.size.y), Ui.TEAL)
-		var f := Ui.font(600)
-		b.draw_string(f, Vector2(20, 43), "%02d" % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Ui.TEAL if on else Ui.DIM)
-		b.draw_string(f, Vector2(66, 33), LevelData.NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Ui.IVORY if on or hot else Color(Ui.IVORY, 0.75))
-		b.draw_string(Ui.font(500), Vector2(66, 57), LevelData.PLACES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Ui.DIM)
+		var card := Ui.box(Ui.TEAL if on else Color("5a49c8") if hot else Color(Ui.INK, 0.82), Color.TRANSPARENT, 0, 6)
+		b.draw_style_box(card, Rect2(Vector2.ZERO, b.size))
+		var ink := Ui.INK if on else Ui.IVORY
+		b.draw_circle(Vector2(40, 35), 22, Ui.AMBER)
+		b.draw_string(Ui.font(700), Vector2(20, 44), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, 40, 28, Ui.INK)
+		b.draw_string(Ui.font(700), Vector2(76, 34), LevelData.NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, ink)
+		b.draw_string(Ui.font(500), Vector2(76, 58), LevelData.PLACES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(ink, 0.8))
 		for s in 3:
-			Ui.draw_star(b, Vector2(350 + s * 24, b.size.y * 0.5), 8.5, s < Game.best_stars.get(i, 0)))
+			Ui.draw_star(b, Vector2(344 + s * 32, 35), 14, s < Game.best_stars.get(i, 0)))
 	b.pressed.connect(_select.bind(i))
 	b.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.double_click:
@@ -265,8 +271,8 @@ func _process(delta: float) -> void:
 		_spin = lerp_angle(_spin, REST + sin(_t * 0.5) * 0.07, 1.0 - exp(-2.5 * delta))
 	_avatar.rotation.y = _spin
 	var hand := _avatar.skel.global_transform * _avatar.skel.get_bone_global_pose(_avatar.skel.find_bone("Wrist.R"))
-	_holo.global_position = hand.origin + Vector3(-0.02, 0.12, 0.06)
-	_holo.scale = Vector3.ONE * 0.8
+	_holo.global_position = hand.origin + Vector3(-0.03, 0.08, 0.04)
+	_holo.scale = Vector3.ONE * 0.95
 	_holo_light.light_energy = 0.4
 	for m in _models:
 		m.rotation.y = sin(_t * 0.4) * 0.6 + (0.8 if m == _models[2] else 0.0)

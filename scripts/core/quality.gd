@@ -21,6 +21,7 @@ static func apply(vp: Viewport) -> void:
 	var q := Game.quality
 	vp.msaa_3d = Viewport.MSAA_2X if q == LOW else Viewport.MSAA_4X
 	vp.scaling_3d_scale = 0.75 if q == LOW else 1.0
+	vp.mesh_lod_threshold = [4.0, 2.0, 1.0][q]
 	for s: DirectionalLight3D in vp.find_children("*", "DirectionalLight3D", true, false):
 		s.shadow_enabled = q == HIGH
 	for e: WorldEnvironment in vp.find_children("*", "WorldEnvironment", true, false):

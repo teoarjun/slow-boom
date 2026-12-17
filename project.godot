@@ -31,7 +31,7 @@ window/handheld/orientation=4
 
 [gui]
 
-theme/custom_font="res://assets/fonts/Rajdhani-SemiBold.ttf"
+theme/custom_font="res://assets/fonts/Baloo2.ttf"
 
 [input_devices]
 

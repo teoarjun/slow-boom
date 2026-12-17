@@ -55,7 +55,7 @@ static func rifle() -> Node3D:
 	k.box(Vector3(0, 0, 0.22), Vector3(0.05, 0.13, 0.18), Color("ffb02e"))
 	k.cyl(Vector3(0, 0.01, -0.43), 0.03, 0.03, 0.18, Color("2b2d4a"), Vector3(PI / 2, 0, 0), 8)
 	var gun := k.node(true)
-	gun.visibility_range_end = 50.0
+	gun.visibility_range_end = 32.0
 	gun.position = Vector3(0.12, 1.2, -0.28)
 	gun.rotation.y = 0.12
 	return gun

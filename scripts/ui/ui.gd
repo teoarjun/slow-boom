@@ -1,12 +1,13 @@
 class_name Ui
-## Shared UI pieces. Look: night glass, ivory type, teal for systems, amber for rewards.
+## Shared UI pieces. Look: chunky daytime cartoon. Indigo cards, white type with a dark edge,
+## sky blue for systems, yellow for rewards and the main button.
 
-const INK := Color("070b12")
-const IVORY := Color("eef0ec")
-const DIM := Color("a3afbc")
-const TEAL := Color("62e6e8")
-const AMBER := Color("ffb765")
-const RED := Color("ff5a48")
+const INK := Color("2a2060")
+const IVORY := Color("ffffff")
+const DIM := Color("d9dcff")
+const TEAL := Color("45dcff")
+const AMBER := Color("ffd02e")
+const RED := Color("ff4d5e")
 const MARGIN := 64.0
 
 static var _fonts := {}
@@ -14,7 +15,10 @@ static var _fonts := {}
 
 static func font(weight := 600) -> Font:
 	if not _fonts.has(weight):
-		_fonts[weight] = load("res://assets/fonts/Rajdhani-%s.ttf" % {500: "Medium", 600: "SemiBold", 700: "Bold"}[weight])
+		var f := FontVariation.new()
+		f.base_font = load("res://assets/fonts/Baloo2.ttf")
+		f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): {500: 600, 600: 700, 700: 800}[weight]}
+		_fonts[weight] = f
 	return _fonts[weight]
 
 
@@ -24,25 +28,29 @@ static func label(text: String, size: int, col := IVORY, weight := 600, align :=
 	l.add_theme_font_override("font", font(weight))
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_shadow_color", Color(INK, 0.55))
-	l.add_theme_constant_override("shadow_offset_x", 0)
-	l.add_theme_constant_override("shadow_offset_y", 1)
-	l.add_theme_constant_override("shadow_outline_size", 5)
+	l.add_theme_color_override("font_outline_color", INK)
+	l.add_theme_constant_override("outline_size", clampi(size / 4, 5, 18))
 	l.horizontal_alignment = align
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
 
-static func box(fill: Color, edge := Color.TRANSPARENT, pad := 18.0) -> StyleBoxFlat:
+## Rounded card. `lip` = thick darker bottom edge that makes it look pressable.
+static func box(fill: Color, edge := Color.TRANSPARENT, pad := 18.0, lip := 0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = fill
-	s.set_corner_radius_all(3)
+	s.set_corner_radius_all(16)
+	s.anti_aliasing = true
 	if edge.a > 0.0:
-		s.set_border_width_all(1)
+		s.set_border_width_all(3)
 		s.border_color = edge
+	s.border_width_bottom += lip
+	if lip and edge.a == 0.0:
+		s.border_color = fill.darkened(0.28)
 	s.content_margin_left = pad
 	s.content_margin_right = pad
+	s.content_margin_bottom = lip
 	return s
 
 
@@ -54,15 +62,38 @@ static func button(text: String, primary := false, size := 24) -> Button:
 	b.add_theme_font_size_override("font_size", size)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(c, INK if primary else IVORY)
-	b.add_theme_stylebox_override("normal", box(IVORY) if primary else box(Color(INK, 0.45), Color(IVORY, 0.35)))
-	b.add_theme_stylebox_override("hover", box(TEAL) if primary else box(Color(TEAL, 0.16), TEAL))
-	b.add_theme_stylebox_override("pressed", box(TEAL.darkened(0.2)) if primary else box(Color(TEAL, 0.3), TEAL))
-	var f := box(Color.TRANSPARENT, TEAL)
+	var base := AMBER if primary else Color("5a49c8")
+	b.add_theme_stylebox_override("normal", box(base, Color.TRANSPARENT, 18, 6))
+	b.add_theme_stylebox_override("hover", box(base.lightened(0.15), Color.TRANSPARENT, 18, 6))
+	b.add_theme_stylebox_override("pressed", box(base.darkened(0.08), Color.TRANSPARENT, 18, 2))
+	var f := box(Color.TRANSPARENT, IVORY)
 	f.draw_center = false
 	f.set_expand_margin_all(4)
+	f.set_corner_radius_all(20)
 	b.add_theme_stylebox_override("focus", f)
-	b.custom_minimum_size = Vector2(150, 54)
+	b.custom_minimum_size = Vector2(150, 58)
 	return b
+
+
+## Row of choices with one selected, such as Low / Medium / High.
+static func choice(names: Array, at: int, picked: Callable) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	var group := ButtonGroup.new()
+	for i in names.size():
+		var b := button(names[i], false, 20)
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = i == at
+		b.custom_minimum_size = Vector2(92, 46)
+		b.add_theme_stylebox_override("normal", box(Color(INK, 0.75), Color.TRANSPARENT, 12, 4))
+		b.add_theme_stylebox_override("pressed", box(TEAL, Color.TRANSPARENT, 12, 4))
+		b.add_theme_stylebox_override("hover_pressed", box(TEAL, Color.TRANSPARENT, 12, 4))
+		for c in ["font_pressed_color", "font_hover_pressed_color"]:
+			b.add_theme_color_override(c, INK)
+		b.pressed.connect(picked.bind(i))
+		h.add_child(b)
+	return h
 
 
 static func place(c: Control, anchor: Vector2, pos: Vector2, size: Vector2) -> Control:
@@ -113,7 +144,7 @@ static func vignette(strength := 0.6) -> TextureRect:
 static func rule(width: float, col := AMBER) -> ColorRect:
 	var r := ColorRect.new()
 	r.color = col
-	r.custom_minimum_size = Vector2(width, 2)
+	r.custom_minimum_size = Vector2(width, 5)
 	r.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return r
@@ -123,11 +154,10 @@ static func draw_star(on: CanvasItem, c: Vector2, r: float, filled: bool) -> voi
 	var pts := PackedVector2Array()
 	for i in 10:
 		var a := -PI / 2 + i * PI / 5
-		pts.append(c + Vector2(cos(a), sin(a)) * (r if i % 2 == 0 else r * 0.42))
-	if filled:
-		on.draw_colored_polygon(pts, AMBER)
+		pts.append(c + Vector2(cos(a), sin(a)) * (r if i % 2 == 0 else r * 0.48))
+	on.draw_colored_polygon(pts, AMBER if filled else Color(INK, 0.55))
 	pts.append(pts[0])
-	on.draw_polyline(pts, AMBER if filled else Color(IVORY, 0.4), 1.2, true)
+	on.draw_polyline(pts, INK if filled else Color(IVORY, 0.5), maxf(r * 0.12, 1.5), true)
 
 
 ## Row of 3 stars, `n` filled, left aligned.
@@ -146,7 +176,7 @@ static func key_hint(cap: String, what: String) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	var p := PanelContainer.new()
-	var s := box(Color(INK, 0.5), Color(IVORY, 0.4), 8)
+	var s := box(Color(INK, 0.8), Color.TRANSPARENT, 10)
 	s.content_margin_top = 0
 	s.content_margin_bottom = 0
 	p.add_theme_stylebox_override("panel", s)

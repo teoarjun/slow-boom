@@ -21,7 +21,25 @@ var _caption: Label
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if OS.is_debug_build() and not Game.testing:
+		_fps_counter()
 	show_menu()
+
+
+## Debug builds only: frames per second, draw calls and triangles, bottom centre.
+func _fps_counter() -> void:
+	var c := CanvasLayer.new()
+	c.layer = 50
+	add_child(c)
+	var l := Ui.label("", 18, Ui.AMBER, 600, HORIZONTAL_ALIGNMENT_CENTER)
+	c.add_child(Ui.place(l, Vector2(0.5, 1), Vector2(-200, -32), Vector2(400, 28)))
+	var t := Timer.new()
+	t.wait_time = 0.5
+	t.autostart = true
+	t.ignore_time_scale = true
+	t.timeout.connect(func():
+		l.text = "%d FPS · %d draws · %dk tris" % [Engine.get_frames_per_second(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
+	c.add_child(t)
 
 
 func _clear() -> void:
@@ -75,7 +93,6 @@ func show_intro() -> void:
 		bar.anchor_top = 0.0 if top else 0.86
 		bar.anchor_bottom = 0.11 if top else 1.0
 		_card.add_child(bar)
-	_card.add_child(Ui.vignette(0.6))
 	_caption = Ui.label("", 32, Ui.IVORY, 600, HORIZONTAL_ALIGNMENT_CENTER)
 	Ui.full(_caption)
 	_caption.anchor_top = 0.86
@@ -120,9 +137,9 @@ func _on_finished(r: Dictionary) -> void:
 	var root := Ui.full(Control.new())
 	_card.add_child(root)
 	var dim := ColorRect.new()
-	dim.color = Color(Ui.INK, 0.5)
+	dim.color = Color(Ui.INK, 0.25)
 	root.add_child(Ui.full(dim))
-	var side := Ui.shade(Vector2(0, 0.5), Vector2(1, 0.5), 0.96)
+	var side := Ui.shade(Vector2(0, 0.5), Vector2(1, 0.5), 0.9)
 	side.anchor_right = 0.85
 	root.add_child(side)
 	var tint := Ui.TEAL if r.won else Ui.RED

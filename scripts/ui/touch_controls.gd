@@ -1,6 +1,6 @@
 class_name TouchControls
 extends CanvasLayer
-## Minimal phone controls for the first iPhone test build:
+## Phone controls:
 ## left half = floating stick, right half = drag to look / steer, plus three buttons.
 
 var level: Level
@@ -80,24 +80,27 @@ func _draw_all() -> void:
 		var p: Vector2 = _buttons()[b][0]
 		var r: float = _buttons()[b][1]
 		var on: bool = b in _held.values()
-		var col := Ui.AMBER if b == "fire" else Ui.IVORY
-		_c.draw_circle(p, r, Color(Ui.INK, 0.45))
-		_c.draw_circle(p, r, Color(col, 0.28 if on else 0.06))
-		_c.draw_arc(p, r - 1, 0, TAU, 56, Color(col, 0.9), 1.8, true)
+		var fill: Color = {"fire": Ui.RED, "boost": Color("ffb02e"), "jump": Color("35c46b")}[b]
+		var col := Ui.IVORY
+		if not on:
+			_c.draw_circle(p + Vector2(0, 6), r, Color(fill.darkened(0.4), 0.9), true, -1.0, true)
+		p += Vector2(0, 4) if on else Vector2.ZERO
+		_c.draw_circle(p, r, Color(fill, 0.92), true, -1.0, true)
+		_c.draw_arc(p, r - 3, 0, TAU, 56, Color(1, 1, 1, 0.85), 5.0, true)
 		match b:
 			"fire":
-				_c.draw_arc(p, 20, 0, TAU, 36, col, 2.0, true)
-				_c.draw_circle(p, 3, col)
+				_c.draw_arc(p, 22, 0, TAU, 36, col, 6.0, true)
+				_c.draw_circle(p, 5, col)
 				for a in 4:
 					var d := Vector2.from_angle(a * PI / 2)
-					_c.draw_line(p + d * 13, p + d * 29, col, 2.0, true)
+					_c.draw_line(p + d * 14, p + d * 36, col, 6.0, true)
 			"boost":
 				for x in [-8, 4]:
-					_c.draw_polyline(PackedVector2Array([p + Vector2(x - 4, -11), p + Vector2(x + 7, 0), p + Vector2(x - 4, 11)]), col, 2.4, true)
+					_c.draw_polyline(PackedVector2Array([p + Vector2(x - 4, -11), p + Vector2(x + 7, 0), p + Vector2(x - 4, 11)]), col, 6.0, true)
 			"jump":
-				_c.draw_polyline(PackedVector2Array([p + Vector2(-11, 0), p + Vector2(0, -12), p + Vector2(11, 0)]), col, 2.4, true)
-				_c.draw_line(p + Vector2(0, -11), p + Vector2(0, 14), col, 2.4, true)
+				_c.draw_polyline(PackedVector2Array([p + Vector2(-11, 0), p + Vector2(0, -12), p + Vector2(11, 0)]), col, 6.0, true)
+				_c.draw_line(p + Vector2(0, -11), p + Vector2(0, 14), col, 6.0, true)
 	if _stick >= 0:
-		_c.draw_circle(_stick_at, 80, Color(Ui.INK, 0.3))
-		_c.draw_arc(_stick_at, 80, 0, TAU, 56, Color(Ui.IVORY, 0.5), 1.6, true)
-		_c.draw_circle(_stick_at + (_stick_now - _stick_at).limit_length(80), 30, Color(Ui.IVORY, 0.75))
+		_c.draw_circle(_stick_at, 80, Color(Ui.INK, 0.35))
+		_c.draw_arc(_stick_at, 80, 0, TAU, 56, Color(Ui.IVORY, 0.8), 5.0, true)
+		_c.draw_circle(_stick_at + (_stick_now - _stick_at).limit_length(80), 36, Color(Ui.IVORY, 0.95))

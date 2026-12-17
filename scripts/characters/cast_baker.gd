@@ -6,6 +6,7 @@ class_name CastBaker
 const OUT := "res://assets/characters/%s.scn"
 const CLIPS := {"Idle": "idle", "Run": "run", "HitRecieve": "hit", "Wave": "wave"}
 const HEAD := 1.34
+const BUDGET := 4500  ## triangles; the outline draws them a second time
 ## Arm poses: wrist targets in metres, facing -Z, +X is the character's right.
 const POSES := {
 	"launcher": {"R": Vector3(0.29, 1.34, -0.30), "L": Vector3(0.20, 1.36, -0.47), "fist": true},
@@ -276,6 +277,11 @@ static func _mesh(d: Dictionary, old: Skeleton3D, skel: Skeleton3D, root: Node3D
 	var im := ImporterMesh.new()
 	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a)
 	im.generate_lods(60.0, 25.0, [])
+	if I.size() / 3 > BUDGET and im.get_surface_lod_count(0) > 0:  # start from the first reduction
+		a[Mesh.ARRAY_INDEX] = im.get_surface_lod_indices(0, 0)
+		im = ImporterMesh.new()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a)
+		im.generate_lods(60.0, 25.0, [])
 	var mesh := im.get_mesh()
 	var body := MeshInstance3D.new()
 	body.name = "Body"
@@ -287,7 +293,7 @@ static func _mesh(d: Dictionary, old: Skeleton3D, skel: Skeleton3D, root: Node3D
 	var lods := []
 	for l in im.get_surface_lod_count(0):
 		lods.append(im.get_surface_lod_indices(0, l).size() / 3)
-	print("%s: %d verts, %d tris, lods %s" % [d.id, V.size(), I.size() / 3, lods])
+	print("%s: %d verts, %d tris, lods %s" % [d.id, V.size(), a[Mesh.ARRAY_INDEX].size() / 3, lods])
 
 
 ## Big cartoon eyes in place of the pack's flat dark ones: white, iris, sparkle.
