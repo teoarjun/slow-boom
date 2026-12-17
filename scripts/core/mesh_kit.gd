@@ -40,7 +40,7 @@ static func shader(id: String) -> ShaderMaterial:
 	if not _mats.has(id):
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/%s.gdshader" % id)
-		if id in ["surface", "wet", "dusk_sky"]:
+		if id in ["surface", "road", "day_sky"]:
 			m.set_shader_parameter("grain", grain())
 		_mats[id] = m
 	return _mats[id]

@@ -1,6 +1,6 @@
 class_name GroundLight
-## Flat soft-edged patches on the ground: contact shadows, lamp pools, reflections in the wet
-## road. They stand in for real shadows and lights, which old GPUs cannot afford.
+## Flat soft-edged patches on the ground: blob shadows under everything that moves. Quads, not
+## Decals: the Mobile renderer allows 8 decals per mesh and one road carries 30+ characters.
 
 static var _tex: GradientTexture2D
 static var _mats := {}

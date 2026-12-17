@@ -1,6 +1,6 @@
 class_name Menu
 extends Node3D
-## Title screen: the chosen agent on a wet Pune street at dusk, holding a projector.
+## Title screen: the chosen agent on a sunny Pune street, holding a projector.
 ## The hologram shows the place of the selected mission. Drag to turn the agent.
 
 signal start(level_id: int)
@@ -21,7 +21,6 @@ var _cam: Camera3D
 var _holo: Node3D
 var _holo_light: OmniLight3D
 var _models: Array[Node3D] = []
-var _key: SpotLight3D
 var _near := 0.0  ## 1 = waist-up framing for the sculpted hero
 
 
@@ -38,35 +37,17 @@ func _ready() -> void:
 
 func _scene() -> void:
 	var look: Dictionary = LevelData.LOOKS[0].duplicate()
-	look.merge({"top": "0c1526", "mid": "33466a", "glow": "f08a50", "amb": "7f93c4", "amb_e": 0.75, "fog": "4c4d63", "fog_d": 0.012, "wet": 1.0, "dir": Vector3(0.05, 0, -1)}, true)
-	add_child(LevelData.dusk(look))
-	var sun := DirectionalLight3D.new()  # last light from behind, gives the rim on hair and car
-	sun.rotation = Vector3(-0.5, PI - 0.7, 0)
-	sun.light_color = Color("ff9a5c")
-	sun.light_energy = 0.9
-	add_child(sun)
-	_key = SpotLight3D.new()
-	var key := _key
-	key.position = Vector3(-1.2, 2.9, 4.0)
-	key.light_color = Color("fff0e0")
-	key.light_energy = 1.5
-	key.spot_range = 9.0
-	key.spot_angle = 32.0
-	key.shadow_enabled = true
-	key.shadow_bias = 0.08
-	key.shadow_normal_bias = 2.0
-	add_child(key)
-	key.look_at(Vector3(1.0, 1.1, 0))
+	look.dir = Vector3(-0.35, 0.7, 0.6)  # sun in front, so the agent's face is lit
+	add_child(LevelData.day(look))
+	add_child(LevelData.key_light(look))
 	LevelData.road(self, [[Vector3(0, 0.02, -40), Vector3(11, 0.06, 110)]])
 	var k := MeshKit.new()
 	k.grime = 0.3
-	var pools := []
 	for s in [-1, 1]:
 		k.box(Vector3(7.2 * s, 0.06, -40), Vector3(3.6, 0.16, 110), Color("5a554c"))
 		for i in 8:
 			var p := Vector3(5.7 * s, 0, -3.0 - i * 7.0 - (2.0 if s > 0 else 0.0))
 			Landmarks.lamp(k, p, Vector3(-s, 0, 0), Landmarks.WARM)
-			Landmarks.lamp_pool(pools, p, Vector3(-s, 0, 0), Vector3.FORWARD, Landmarks.WARM, 1.0)
 	for i in 12:
 		k.box(Vector3(0, 0.06, -3 - i * 5.0), Vector3(0.12, 0.02, 2.2), Color("a9a79f"))
 	for z in [-9, -22, -36]:
@@ -95,7 +76,6 @@ func _scene() -> void:
 	var doors := Gate.doors().node()
 	doors.position = gate.position
 	add_child(doors)
-	pools.append([Vector3(0, 0.14, -50), Vector2(18, 14), Color(Landmarks.WARM, 0.5)])
 	LevelData._skyline(self, rng, Vector3(0, 0, -40), 110)
 	var ck := MeshKit.new()
 	Vehicle.coupe(ck, Color("c9ccd0"))
@@ -104,9 +84,6 @@ func _scene() -> void:
 	car.rotation.y = 2.55
 	add_child(car)
 	car.add_child(GroundLight.blob(Vector2(3.0, 5.4)))
-	pools.append([Vector3(0.5, 0.135, 0.6), Vector2(3.2, 1.6), Color(Color("d9fbff"), 0.35)])
-	pools.append([Vector3(0.45, 0.14, 0.4), Vector2(1.8, 3.2), Color(Ui.TEAL, 0.3)])
-	add_child(GroundLight.lights(pools))
 	_avatar = Avatar.new()
 	_avatar.position = Vector3(0.98, 0.05, 0.35)
 	add_child(_avatar)
@@ -291,7 +268,6 @@ func _process(delta: float) -> void:
 	# Meera balances the projector on her fingertips, the others hold it in the fist
 	var hand := _avatar.skel.global_transform * _avatar.skel.get_bone_global_pose(_avatar.skel.find_bone("HandR" if close else "ForeR"))
 	_holo.global_position = hand * (Vector3(-0.045, -0.115, -0.075) if close else Vector3(0.0, -0.31, -0.045)) + Vector3.UP * (-0.012 if close else 0.035)
-	_key.light_color = Color("fff0e0").lerp(Color("ffd9b4"), close)
 	_holo_light.light_color = Ui.TEAL.lerp(Color("cfe4ee"), close * 0.8)
 	_holo.scale = Vector3.ONE * lerpf(1.0, 0.62, close)
 	for m in _models:

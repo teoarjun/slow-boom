@@ -23,6 +23,8 @@ static func apply(vp: Viewport) -> void:
 	vp.scaling_3d_scale = 0.75 if q == LOW else 1.0
 	for s: DirectionalLight3D in vp.find_children("*", "DirectionalLight3D", true, false):
 		s.shadow_enabled = q == HIGH
+	for e: WorldEnvironment in vp.find_children("*", "WorldEnvironment", true, false):
+		e.environment.glow_enabled = q != LOW
 
 
 func _process(delta: float) -> void:

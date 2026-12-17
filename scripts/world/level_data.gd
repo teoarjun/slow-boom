@@ -29,67 +29,73 @@ static func build(l: Level) -> void:
 		2: _airport(l, rng)
 
 
-## Three moments of one evening: last light, rain at night, then blue hour on the runway.
+## Three moments of one bright day: morning, noon, golden hour on the runway.
 const LOOKS := [
-	{"top": "16233d", "mid": "4a5878", "glow": "ff9a56", "dir": Vector3(0.15, 0, -1), "clouds": 0.85, "amb": "a3acd0", "amb_e": 1.25, "sun": "ffb07a", "sun_e": 1.5, "fog": "7d6a72", "fog_d": 0.0065, "wet": 0.35},
-	{"top": "0d1528", "mid": "2a3a60", "glow": "a8665c", "dir": Vector3(1, 0, -0.4), "clouds": 0.9, "amb": "8496c8", "amb_e": 1.6, "sun": "9fb4e8", "sun_e": 0.9, "fog": "34405e", "fog_d": 0.01, "wet": 1.0},
-	{"top": "0e1a30", "mid": "35507a", "glow": "ee8450", "dir": Vector3(-0.7, 0, -1), "clouds": 0.75, "amb": "97a8d2", "amb_e": 1.15, "sun": "ffa878", "sun_e": 1.1, "fog": "4a5672", "fog_d": 0.005, "wet": 0.6},
+	{"top": "1f8ff0", "mid": "86d3ff", "glow": "fff0c4", "dir": Vector3(0.45, 0.6, -0.65), "clouds": 1.0, "amb": "dcecff", "amb_e": 0.95, "sun": "fff0cf", "sun_e": 1.35, "fog": "cfeaff", "fog_d": 0.0022},
+	{"top": "1b9fe6", "mid": "7fe0f2", "glow": "fff6d8", "dir": Vector3(0.5, 0.8, -0.3), "clouds": 1.0, "amb": "e2f2ff", "amb_e": 0.95, "sun": "fff6de", "sun_e": 1.35, "fog": "d2f2f6", "fog_d": 0.0022},
+	{"top": "3f8fe8", "mid": "ffd9a0", "glow": "ffb867", "dir": Vector3(-0.6, 0.35, -0.75), "clouds": 1.0, "amb": "ffeedd", "amb_e": 0.95, "sun": "ffdca0", "sun_e": 1.4, "fog": "ffe0b8", "fog_d": 0.0022},
 ]
 
 
 static func _sky(l: Level) -> void:
-	l.add_child(dusk(LOOKS[l.id]))
+	l.add_child(day(LOOKS[l.id]))
 	l.add_child(key_light(LOOKS[l.id]))
 
 
-static func dusk(look: Dictionary) -> WorldEnvironment:
+static func day(look: Dictionary) -> WorldEnvironment:
 	var env := Environment.new()
 	var sky := Sky.new()
-	var m: ShaderMaterial = MeshKit.shader("dusk_sky").duplicate()
+	var m: ShaderMaterial = MeshKit.shader("day_sky").duplicate()
 	m.set_shader_parameter("top", Color(look.top))
 	m.set_shader_parameter("mid", Color(look.mid))
 	m.set_shader_parameter("glow", Color(look.glow))
-	m.set_shader_parameter("glow_dir", look.dir)
+	m.set_shader_parameter("sun_dir", look.dir)
 	m.set_shader_parameter("clouds", look.clouds)
 	sky.sky_material = m
-	sky.radiance_size = Sky.RADIANCE_SIZE_128
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(look.amb)
 	env.ambient_light_energy = look.amb_e
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_white = 1.6
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.15
+	env.tonemap_white = 5.0
+	env.glow_enabled = true  # Quality turns it off on Low
+	env.glow_intensity = 0.35
+	env.glow_bloom = 0.03
+	env.glow_hdr_threshold = 1.1
 	env.fog_enabled = true
 	env.fog_light_color = Color(look.fog)
 	env.fog_density = look.fog_d
 	env.fog_sky_affect = 0.0
-	MeshKit.shader("wet").set_shader_parameter("wetness", look.wet)
 	MeshKit.shader("skyline").set_shader_parameter("haze", Color(look.fog))
 	var we := WorldEnvironment.new()
 	we.environment = env
 	return we
 
 
+## The only real-time light. Its shadow is High quality only and stops close to the camera.
 static func key_light(look: Dictionary) -> DirectionalLight3D:
 	var sun := DirectionalLight3D.new()
-	sun.rotation = Vector3(-0.72, 0.65, 0)
+	sun.look_at_from_position(look.dir, Vector3.ZERO)
 	sun.light_color = Color(look.sun)
 	sun.light_energy = look.sun_e
-	sun.shadow_enabled = true
+	sun.shadow_enabled = Game.quality == Quality.HIGH
+	sun.shadow_blur = 1.5
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 60.0
+	sun.directional_shadow_max_distance = 32.0
 	return sun
 
 
-## Asphalt gets its own mesh so it can use the wet-road shader.
+## Asphalt gets its own mesh so it can use the road shader.
 static func road(l: Node, boxes: Array) -> void:
 	var k := MeshKit.new()
 	for b in boxes:
 		k.box(b[0], b[1], Color("30333a"))
 	var n := k.node()
-	n.material_override = MeshKit.shader("wet")
+	n.material_override = MeshKit.shader("road")
 	l.add_child(n)
 
 
@@ -159,7 +165,6 @@ static func _street_one(l: Level, rng: RandomNumberGenerator) -> void:
 	k.grime = 0.3
 	_ground(l, k, Vector3(0, 0, -62), Vector2(70, 190), "4a4640")
 	road(l, [[Vector3(0, 0.02, -62), Vector3(10, 0.06, 160)]])
-	var pools := []
 	for s in [-1, 1]:
 		k.box(Vector3(6.6 * s, 0.05, -62), Vector3(3.0, 0.12, 160), Color("6a6459"))
 		for i in 40:
@@ -179,8 +184,6 @@ static func _street_one(l: Level, rng: RandomNumberGenerator) -> void:
 		var s := -1 if i % 2 else 1
 		var at := Vector3(5.6 * s, 0, 8 - i * 10.5)
 		Landmarks.lamp(k, at, Vector3(-s, 0, 0), Landmarks.WARM)
-		Landmarks.lamp_pool(pools, at, Vector3(-s, 0, 0), Vector3.FORWARD, Landmarks.WARM, 0.6)
-	l.add_child(GroundLight.lights(pools))
 	for p in [Vector3(-6.8, 0, 4), Vector3(6.8, 0, -24), Vector3(-6.8, 0, -60), Vector3(6.8, 0, -96)]:
 		_tree(k, p)
 		l.add_solid(p + Vector3.UP * 1.3, Vector3(0.6, 2.6, 0.6))
@@ -207,9 +210,6 @@ static func _street_one(l: Level, rng: RandomNumberGenerator) -> void:
 	l.add_goons(Vector3(-0.5, 0.1, -114), 7, 4.6)
 	Landmarks.palace(l, Transform3D(Basis(Vector3.UP, PI / 2), Vector3(-11.5, 0, -104)))
 	_gate(l, Vector3(0, 0, -138), 0.0)
-	for s in [-1, 1]:
-		Landmarks.flood(l, Vector3(5.5 * s, 1.0, -133.5), 11.0)
-		Landmarks.flood(l, Vector3(-6.8, 1.0, -104 + 8.0 * s), 12.0)
 	l.add_player(Vector3(0, 0.1, 10), 0.0)
 
 
@@ -230,7 +230,6 @@ static func _street_two(l: Level, rng: RandomNumberGenerator) -> void:
 	k.grime = 0.3
 	_ground(l, k, Vector3(40, 0, -40), Vector2(170, 140), "3d3c40")
 	road(l, [[Vector3(0, 0.02, -27), Vector3(9, 0.06, 90)], [Vector3(48, 0.02, -67.5), Vector3(87, 0.06, 9)]])
-	var pools := []
 	_row(l, rng, Vector3(-7.4, 0, 16), Vector3(-7.4, 0, -74), Vector3(1, 0, 0), 2)
 	_row(l, rng, Vector3(7.4, 0, 16), Vector3(7.4, 0, -59), Vector3(-1, 0, 0), 9)
 	_row(l, rng, Vector3(11, 0, -75), Vector3(36, 0, -75), Vector3(0, 0, 1), 4)
@@ -250,20 +249,12 @@ static func _street_two(l: Level, rng: RandomNumberGenerator) -> void:
 	_skyline(l, rng, Vector3(40, 0, -40), 130)
 	Landmarks.chhatri(l, Transform3D(Basis.IDENTITY, Vector3(1, 0, -80.5)))
 	Landmarks.lit_temple(l, Vector3(150, 6, -92), -PI / 2, 1.5)
-	var glows := [Landmarks.WARM, Color("ff6a5a"), Color("62d6e8")]
 	for i in 8:
 		var s := -1 if i % 2 else 1
 		var a := Vector3(5.2 * s, 0, 6 - i * 8.5)
-		Landmarks.lamp(k, a, Vector3(-s, 0, 0), glows[0])
-		Landmarks.lamp_pool(pools, a, Vector3(-s, 0, 0), Vector3.FORWARD, glows[0], 1.0)
-		pools.append([Vector3(3.6 * -s, 0.13, 2 - i * 8.5), Vector2(1.6, 7), Color(glows[1 + i % 2], 0.3)])
+		Landmarks.lamp(k, a, Vector3(-s, 0, 0), Landmarks.WARM)
 		var b := Vector3(14 + i * 10.0, 0, -67.5 + 5.2 * s)
-		Landmarks.lamp(k, b, Vector3(0, 0, -s), glows[0])
-		Landmarks.lamp_pool(pools, b, Vector3(0, 0, -s), Vector3.RIGHT, glows[0], 1.0)
-		pools.append([Vector3(18 + i * 10.0, 0.13, -67.5 - 3.4 * s), Vector2(7, 1.6), Color(glows[1 + i % 2], 0.3)])
-	l.add_child(GroundLight.lights(pools))
-	l.rain = Landmarks.rain()
-	l.add_child(l.rain)
+		Landmarks.lamp(k, b, Vector3(0, 0, -s), Landmarks.WARM)
 	# Low arch: fly under it.
 	for s in [-1, 1]:
 		l.add_solid(Vector3(4.6 * s, 2.5, -24), Vector3(3.0, 5, 1.2), k, Color("5d5146"))
@@ -286,10 +277,6 @@ static func _street_two(l: Level, rng: RandomNumberGenerator) -> void:
 	l.add_vehicle("tempo", Vector3(76, 0, -68.5), PI / 2, Color("8f2a24"))
 	l.add_goons(Vector3(75, 0.1, -67.5), 5, 3.6)
 	_gate(l, Vector3(92, 0, -67.5), -PI / 2)
-	Landmarks.flood(l, Vector3(-3.0, 1.0, -73.2), 17.0)
-	Landmarks.flood(l, Vector3(5.5, 1.0, -73.2), 11.0)
-	Landmarks.flood(l, Vector3(43, 1.6, -73.8), 9.0)
-	Landmarks.flood(l, Vector3(87.5, 1.0, -67.5), 13.0)
 	l.add_player(Vector3(0, 0.1, 10), 0.0)
 
 
@@ -302,7 +289,6 @@ static func _airport(l: Level, rng: RandomNumberGenerator) -> void:
 	k.grime = 0.3
 	_ground(l, k, Vector3(0, 0, -40), Vector2(150, 150), "3a3d44")
 	road(l, [[Vector3(0, 0.02, -24), Vector3(112, 0.04, 88)]])
-	var pools := []
 	for i in 9:
 		k.box(Vector3(-40 + i * 10, 0.05, -22), Vector3(0.18, 0.02, 60), Color("9a8038"))
 		for t in 8:
@@ -315,10 +301,6 @@ static func _airport(l: Level, rng: RandomNumberGenerator) -> void:
 			k.cyl(m + Vector3(0, 6.5, 0), 0.22, 0.14, 13, Color("2b3038"), Vector3.ZERO, 8)
 			for q in 4:
 				k.lit().box(m + Vector3(-0.4 * s, 12.6, -1.2 + q * 0.8), Vector3(0.12, 0.4, 0.6), Color("eef6ff"), Vector3(0, 0, 0.5 * s))
-			pools.append([m + Vector3(-9 * s, 0.1, 0), Vector2(34, 30), Color(Color("a9c4e8"), 0.3)])
-	pools.append([Vector3(0, 0.1, -56), Vector2(80, 14), Color(Landmarks.WARM, 0.5)])
-	pools.append([Vector3(0, 0.1, -50), Vector2(16, 16), Color(Color("ff4a38"), 0.35)])
-	l.add_child(GroundLight.lights(pools))
 	for s in [-1, 1]:
 		l.add_solid(Vector3(56 * s, 8, -35), Vector3(1, 18, 120))
 		for i in 12:

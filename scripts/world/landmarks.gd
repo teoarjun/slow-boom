@@ -95,7 +95,6 @@ static func palace(l: Level, xf: Transform3D) -> void:
 ## Shinde Chhatri: carved basalt spire with clustered turrets beside a columned hall. Front is +Z.
 static func chhatri(l: Level, xf: Transform3D) -> void:
 	l.add_child(chhatri_kit(xf).node())
-	l.add_child(GroundLight.lights([[xf * Vector3(-3.6, 0.2, 7.4), Vector2(7, 6), Color(WARM, 0.4)], [xf * Vector3(4, 0.2, 7.4), Vector2(12, 6), Color(WARM, 0.35)]]))
 	_solid(l, xf, Vector3(0, 6, 0), Vector3(17, 12, 9))
 
 
@@ -165,7 +164,6 @@ static func mandapa(l: Level, pos: Vector3) -> void:
 			var q := t / 8.0
 			k.lit().ball(Vector3(cos(a) * lerpf(1.2, 5.0, q), lerpf(5.0, 4.4, sqrt(q)), sin(a) * lerpf(1.2, 5.0, q)), Vector3.ONE * 0.05, BULB, 4, 2)
 	l.add_child(k.node())
-	l.add_child(GroundLight.lights([[pos + Vector3(0, 0.13, 4), Vector2(19, 12), Color(Color("ff9a4d"), 0.6)], [pos + Vector3(0, 0.82, 0), Vector2(11, 11), Color(Color("ff9a4d"), 0.5)]]))
 	_solid(l, Transform3D(Basis.IDENTITY, pos), Vector3(0, 2.4, 0), Vector3(8.6, 4.8, 8.6))
 
 
@@ -185,20 +183,6 @@ static func lit_temple(l: Level, pos: Vector3, yaw: float, size := 1.0) -> void:
 	l.add_child(k.node())
 
 
-## Warm uplight at the foot of a monument. Real light, so use only a few per level.
-static func flood(l: Node, at: Vector3, reach: float) -> void:
-	var o := OmniLight3D.new()
-	o.position = at
-	o.light_color = Color("ffb06a")
-	o.light_energy = 5.0
-	o.omni_range = reach
-	o.omni_attenuation = 0.8
-	o.distance_fade_enabled = true
-	o.distance_fade_begin = 70.0
-	o.distance_fade_length = 20.0
-	l.add_child(o)
-
-
 ## Street lamp: slim post, one short arm, a bright LED head.
 static func lamp(k: MeshKit, p: Vector3, toward: Vector3, col: Color) -> void:
 	var post := Color("1b1e24")
@@ -207,13 +191,6 @@ static func lamp(k: MeshKit, p: Vector3, toward: Vector3, col: Color) -> void:
 	k.box(p + Vector3(0, 5.6, 0) + toward * 0.6, Vector3(0.07, 0.06, 0.07) + toward.abs() * 1.3, post)
 	k.box(p + Vector3(0, 5.6, 0) + toward * 1.3, Vector3(0.22, 0.08, 0.22) + toward.abs() * 0.4, post)
 	k.lit().box(p + Vector3(0, 5.55, 0) + toward * 1.3, Vector3(0.18, 0.04, 0.18) + toward.abs() * 0.36, col.lerp(Color.WHITE, 0.5))
-
-
-## Ground light under a lamp: a round pool plus a long streak, as on wet asphalt.
-static func lamp_pool(out: Array, p: Vector3, toward: Vector3, along: Vector3, col: Color, wet: float) -> void:
-	out.append([p + toward * 1.3 + Vector3.UP * 0.135, Vector2(8, 8), Color(col, 0.34)])
-	var long := along.abs()
-	out.append([p + toward * 2.2 + Vector3.UP * 0.14, Vector2(1.1, 1.1) + Vector2(long.x, long.z) * 10.0, Color(col, 0.5 * wet)])
 
 
 ## Warm festival bulbs strung across the road.
@@ -228,23 +205,3 @@ static func string_lights(k: MeshKit, a: Vector3, b: Vector3) -> void:
 			k.box((p + last) * 0.5, Vector3(d.length() if absf(d.x) > absf(d.z) else 0.015, 0.015, 0.015 if absf(d.x) > absf(d.z) else d.length()), Color("101216"), Vector3(0, 0, atan2(d.y, d.x)) if absf(d.x) > absf(d.z) else Vector3(-atan2(d.y, d.z), 0, 0))
 		k.lit().ball(p + Vector3.DOWN * 0.08, Vector3(0.055, 0.075, 0.055), BULB, 5, 3)
 		last = p
-
-
-static func rain() -> CPUParticles3D:
-	var p := CPUParticles3D.new()
-	var b := BoxMesh.new()
-	b.size = Vector3(0.008, 0.75, 0.008)
-	b.material = MeshKit.glow(Color("9fb8cc"), 0.3)
-	p.mesh = b
-	p.amount = 260
-	p.lifetime = 0.8
-	p.preprocess = 0.8
-	p.local_coords = false
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(11, 1, 11)
-	p.direction = Vector3.DOWN
-	p.spread = 2.0
-	p.gravity = Vector3.ZERO
-	p.initial_velocity_min = 17.0
-	p.initial_velocity_max = 21.0
-	return p

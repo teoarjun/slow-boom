@@ -23,7 +23,6 @@ var camera: GameCamera
 var missile: Missile
 var gate: Gate
 var bomb: Bomb
-var rain: CPUParticles3D
 var goons_total := 0
 var goons_down := 0
 var shots := 0
@@ -78,8 +77,6 @@ func goons_needed() -> int:
 func _physics_process(delta: float) -> void:
 	_tick += 1
 	_debris_hits()
-	if rain:
-		rain.global_position = camera.global_position - camera.global_basis.z * 7.0 + Vector3.UP * 8.0
 	if not running or over:
 		return
 	var rd := SlowMo.real(delta)
