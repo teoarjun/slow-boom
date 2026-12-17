@@ -3,10 +3,10 @@ extends Node
 ## Screen flow: menu -> intro (first time) -> streets -> airport -> result cards.
 
 const INTRO := [
-	"आज शाम, %s..." % "इंद्रप्रस्थ इंटरनेशनल",
-	"अपराधियों ने एयरपोर्ट पर हमला कर दिया है!",
-	"यात्री बंधक हैं, और बम की घड़ी चल रही है।",
-	"शहर की गलियों से होकर वहाँ पहुँचो। वक़्त कम है!",
+	"This evening, %s..." % "Indraprastha Airport",
+	"Criminals have attacked the airport!",
+	"Passengers are hostages and the bomb is ticking.",
+	"Get there through the city streets. Time is short!",
 ]
 const CARD := 3.2
 
@@ -97,7 +97,7 @@ func show_intro() -> void:
 	Ui.full(_caption)
 	_caption.anchor_top = 0.86
 	_card.add_child(_caption)
-	_card.add_child(Ui.place(Ui.label("कोई भी बटन: आगे बढ़ो", 18, Ui.DIM, 500, HORIZONTAL_ALIGNMENT_RIGHT), Vector2(1, 0), Vector2(-364, 26), Vector2(300, 28)))
+	_card.add_child(Ui.place(Ui.label("Press any button to continue", 18, Ui.DIM, 500, HORIZONTAL_ALIGNMENT_RIGHT), Vector2(1, 0), Vector2(-364, 26), Vector2(300, 28)))
 	_intro_t = 0.0
 
 
@@ -151,7 +151,7 @@ func _on_finished(r: Dictionary) -> void:
 	v.offset_left = Ui.MARGIN
 	root.add_child(v)
 	v.add_child(Ui.label("%02d   %s" % [r.level + 1, level.title], 22, tint))
-	v.add_child(Ui.label("शहर सुरक्षित है" if r.won and last else "मिशन पूरा" if r.won else "मिशन नाकाम", 84, Ui.IVORY, 700))
+	v.add_child(Ui.label("The city is safe" if r.won and last else "Mission complete" if r.won else "Mission failed", 84, Ui.IVORY, 700))
 	v.add_child(Ui.rule(56, tint))
 	v.add_child(Ui.label(r.text, 26, Ui.DIM, 500))
 	if r.won:
@@ -162,7 +162,7 @@ func _on_finished(r: Dictionary) -> void:
 	stats.add_theme_constant_override("separation", 52)
 	v.add_child(stats)
 	var t := ceili(r.time)
-	for e in [["गुंडे", "%d/%d" % [r.kills, r.total]], ["मिसाइलें", str(r.shots)], ["सबसे बड़ा धमाका", str(r.best)], ["बचा समय", "%d:%02d" % [t / 60, t % 60]]]:
+	for e in [["Goons", "%d/%d" % [r.kills, r.total]], ["Missiles", str(r.shots)], ["Biggest blast", str(r.best)], ["Time left", "%d:%02d" % [t / 60, t % 60]]]:
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", -4)
 		col.add_child(Ui.label(e[1], 42, Ui.IVORY))
@@ -174,13 +174,13 @@ func _on_finished(r: Dictionary) -> void:
 	v.add_child(row)
 	var first: Button
 	if r.won and not last:
-		first = Ui.button("अगला मिशन", true)
+		first = Ui.button("Next mission", true)
 		first.pressed.connect(func(): play(r.level + 1))
 		row.add_child(first)
-	var again := Ui.button("फिर से खेलो", first == null)
+	var again := Ui.button("Play again", first == null)
 	again.pressed.connect(func(): play(r.level))
 	row.add_child(again)
-	var home := Ui.button("मेन्यू")
+	var home := Ui.button("Menu")
 	home.pressed.connect(show_menu)
 	row.add_child(home)
 	(first if first else again).grab_focus()

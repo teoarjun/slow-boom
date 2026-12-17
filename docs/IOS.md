@@ -1,11 +1,11 @@
-# MacBook से iPhone पर टेस्ट-बिल्ड
+# Test build from a MacBook to an iPhone
 
-यह हिस्सा अभी जाँचा नहीं गया है: iOS एक्सपोर्ट macOS + Xcode से ही होता है।
+Not tested yet: an iOS export needs macOS and Xcode.
 
-1. MacBook पर ठीक वही Godot डालो जो `.godot-version` में लिखा है (4.8-stable, standard) और उसके export templates।
-2. `brew install git-lfs && git lfs install`, फिर repo clone करो।
-3. Godot में Project > Export > iOS खोलो। **App Store Team ID** भरो और **Bundle Identifier** को `com.example.slowboom` से बदलकर अपना रखो।
-4. Export Project दबाओ; `build/ios/` में Xcode प्रोजेक्ट बनेगा।
-5. Xcode में खोलो, Signing में अपनी team चुनो, iPhone लगाओ और Run दबाओ।
+1. On the MacBook, install exactly the Godot version in `.godot-version` (4.8-stable, standard) and its export templates.
+2. Run `brew install git-lfs && git lfs install`, then clone the repo.
+3. In Godot, open Project > Export > iOS. Fill in the **App Store Team ID** and change the **Bundle Identifier** from `com.example.slowboom` to your own.
+4. Press Export Project; the Xcode project appears in `build/ios/`.
+5. Open it in Xcode, choose your team under Signing, connect the iPhone and press Run.
 
-iPhone पर देखने वाली बातें: fps, अंगूठे से मिसाइल मुड़ना, notch के पास HUD, आवाज़।
+Check on the iPhone: fps, steering the missile with the thumb, HUD near the notch, sound.

@@ -147,16 +147,16 @@ func _ui() -> void:
 	left.anchor_right = 0.5
 	root.add_child(left)
 	var x := Ui.MARGIN
-	var title := Ui.label("स्लो-बूम", 112, Ui.AMBER, 700)
+	var title := Ui.label("Slow-Boom", 112, Ui.AMBER, 700)
 	title.add_theme_constant_override("outline_size", 26)
 	title.rotation = -0.035
 	root.add_child(Ui.place(title, Vector2.ZERO, Vector2(x - 4, 46), Vector2(560, 140)))
-	root.add_child(Ui.place(Ui.label("एक मिसाइल। धीमा वक़्त। पूरा पुणे!", 26, Ui.IVORY, 600), Vector2.ZERO, Vector2(x, 186), Vector2(520, 38)))
+	root.add_child(Ui.place(Ui.label("One missile. Slow time. All of Pune!", 26, Ui.IVORY, 600), Vector2.ZERO, Vector2(x, 186), Vector2(520, 38)))
 	for i in LevelData.COUNT:
 		var b := _row(i)
 		root.add_child(Ui.place(b, Vector2(0, 0.5), Vector2(x, -108 + i * 86), Vector2(440, 76)))
 		_rows.append(b)
-	var play := Ui.button("मिशन शुरू करो", true, 32)
+	var play := Ui.button("Start mission", true, 32)
 	play.pressed.connect(func(): start.emit(selected))
 	root.add_child(Ui.place(play, Vector2(0, 1), Vector2(x, -176), Vector2(300, 72)))
 	play.grab_focus.call_deferred()
@@ -173,7 +173,7 @@ func _ui() -> void:
 	for s in [-1, 1]:
 		var b := Ui.button("", false)
 		b.custom_minimum_size = Vector2.ZERO
-		b.tooltip_text = "पिछला एजेंट" if s < 0 else "अगला एजेंट"
+		b.tooltip_text = "Previous agent" if s < 0 else "Next agent"
 		b.draw.connect(func():
 			var c := b.size * 0.5
 			b.draw_polyline(PackedVector2Array([c + Vector2(-4 * s, -9), c + Vector2(5 * s, 0), c + Vector2(-4 * s, 9)]), Ui.IVORY, 5.0, true))
@@ -193,12 +193,12 @@ func _ui() -> void:
 		Game.save()
 		Sfx.play("beep", -14.0))
 	root.add_child(Ui.place(gfx, Vector2(1, 0), Vector2(-Ui.MARGIN - 288, 40), Vector2(288, 46)))
-	root.add_child(Ui.place(Ui.label("ग्राफ़िक्स", 22, Ui.IVORY, 600, HORIZONTAL_ALIGNMENT_RIGHT), Vector2(1, 0), Vector2(-Ui.MARGIN - 288 - 172, 42), Vector2(160, 40)))
+	root.add_child(Ui.place(Ui.label("Graphics", 22, Ui.IVORY, 600, HORIZONTAL_ALIGNMENT_RIGHT), Vector2(1, 0), Vector2(-Ui.MARGIN - 288 - 172, 42), Vector2(160, 40)))
 	var keys := HBoxContainer.new()
 	keys.add_theme_constant_override("separation", 22)
-	var hints := [["WASD", "चलो"], ["Shift", "तेज़"], ["Space", "कूदो"], ["क्लिक", "मिसाइल, फिर धमाका"], ["R", "फिर से"]]
+	var hints := [["WASD", "Move"], ["Shift", "Sprint"], ["Space", "Jump"], ["Click", "Fire / blast"], ["R", "Restart"]]
 	if Game.is_touch():
-		hints = [["बायाँ अंगूठा", "चलो"], ["दायाँ अंगूठा", "देखो / मिसाइल मोड़ो"]]
+		hints = [["Left thumb", "Move"], ["Right thumb", "Look / steer the missile"]]
 	for h in hints:
 		keys.add_child(Ui.key_hint(h[0], h[1]))
 	root.add_child(Ui.place(keys, Vector2(0, 1), Vector2(x, -76), Vector2(700, 30)))

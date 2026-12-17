@@ -3,7 +3,7 @@ extends Node
 ## Low / Medium / High presets. Until the player picks one, a slow phone steps down by itself.
 
 enum { LOW, MEDIUM, HIGH }
-const NAMES := ["कम", "मध्यम", "ऊँची"]
+const NAMES := ["Low", "Medium", "High"]
 const MIN_FPS := 48.0
 
 var level: Level

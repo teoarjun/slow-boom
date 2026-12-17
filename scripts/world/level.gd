@@ -56,12 +56,12 @@ func _ready() -> void:
 			g.down.connect(_on_goon_down)
 	for h in get_tree().get_nodes_in_group("hostages"):
 		if is_ancestor_of(h):
-			h.hit.connect(func(): _lose.call_deferred("बंधक को चोट लग गई! मिसाइल ध्यान से चलाओ।"))
+			h.hit.connect(func(): _lose.call_deferred("A hostage was hurt! Aim with care."))
 	if gate:
 		gate.reached.connect(_win)
 	if bomb:
 		bomb.defused.connect(_win)
-		bomb.triggered.connect(func(): _lose.call_deferred("मिसाइल बम से टकरा गई!"))
+		bomb.triggered.connect(func(): _lose.call_deferred("The missile hit the bomb!"))
 	player.fired.connect(_on_fired)
 
 	await get_tree().physics_frame  # ray casts need the physics world filled
@@ -122,10 +122,10 @@ func _physics_process(delta: float) -> void:
 		Sfx.play("beep", -4.0)
 	if time_left <= 0.0:
 		time_left = 0.0
-		_lose("समय ख़त्म!")
+		_lose("Time is up!")
 		return
 	if player.hp <= 0.0:
-		_lose("गुंडों ने तुम्हें रोक लिया!")
+		_lose("The goons stopped you!")
 		return
 	if missile:
 		meter = maxf(meter - rd / 9.0, 0.0)
@@ -139,14 +139,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		meter = minf(meter + delta / 12.0, 1.0)
 		if missiles <= 0 and not _ready_to_exit:
-			_lose("मिसाइलें ख़त्म! एक मिसाइल से ज़्यादा गुंडे उड़ाओ।")
+			_lose("Out of missiles! Beat more goons with each one.")
 
 
 func _on_fired(origin: Transform3D) -> void:
 	if missile or _impact or over or not running:
 		return
 	if missiles <= 0:
-		notice.emit("मिसाइलें ख़त्म!")
+		notice.emit("Out of missiles!")
 		return
 	missiles -= 1
 	shots += 1
@@ -218,10 +218,10 @@ func _on_goon_down(_g: Goon) -> void:
 		_ready_to_exit = true
 		if gate:
 			gate.open()
-			notice.emit("दरवाज़ा खुल गया! आगे भागो!")
+			notice.emit("The gate is open! Run!")
 		if bomb:
 			bomb.armed = true
-			notice.emit("अब बम के घेरे में खड़े होकर उसे बंद करो!")
+			notice.emit("Now stand in the bomb's ring to defuse it!")
 
 
 static func stars_for(kills: int) -> int:
@@ -269,7 +269,7 @@ func _win() -> void:
 		return
 	for h in get_tree().get_nodes_in_group("hostages"):
 		h.cheer()
-	_finish({"won": true, "stars": level_stars(), "text": "बम बंद! सारे बंधक सुरक्षित!" if finale else "रास्ता साफ़!"})
+	_finish({"won": true, "stars": level_stars(), "text": "Bomb defused! All hostages safe!" if finale else "The way is clear!"})
 
 
 func _lose(why: String) -> void:

@@ -75,7 +75,7 @@ func _on_shot(kills: int, stars: int) -> void:
 		_pop.remove_child(c)
 		c.queue_free()
 	if kills == 0:
-		_pop.add_child(Ui.label("निशाना चूका", 38, Ui.DIM))
+		_pop.add_child(Ui.label("Missed", 38, Ui.DIM))
 	else:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 16)
@@ -86,8 +86,8 @@ func _on_shot(kills: int, stars: int) -> void:
 		var side := VBoxContainer.new()
 		side.alignment = BoxContainer.ALIGNMENT_CENTER
 		side.add_theme_constant_override("separation", -2)
-		side.add_child(Ui.label(["एक ढेर", "बढ़िया", "शानदार", "ज़बरदस्त"][stars], 38, Ui.IVORY, 700))
-		side.add_child(Ui.label("एक मिसाइल में" if kills > 1 else "अगली बार समूह पर मारो", 21, Ui.IVORY, 500))
+		side.add_child(Ui.label(["One down", "Good", "Great", "Amazing"][stars], 38, Ui.IVORY, 700))
+		side.add_child(Ui.label("with one missile" if kills > 1 else "Aim for a group next time", 21, Ui.IVORY, 500))
 		row.add_child(side)
 		_pop.add_child(row)
 	if stars:
@@ -147,11 +147,11 @@ func _draw_all() -> void:
 	_text(Vector2(PAD, 46), AvatarDefs.HEROES[Game.avatar_id].name, 28, Ui.IVORY)
 	_meter(Vector2(PAD + 4, 60), Vector2(264, 20), _hp, Ui.RED if low else Color("5be35b"))
 	_meter(Vector2(PAD + 4, 92), Vector2(200, 12), level.meter, Ui.TEAL)
-	_text(Vector2(PAD, 128), "स्लो-मो" if level.meter > 0.02 else "स्लो-मो ख़ाली", 20, Ui.TEAL if level.meter > 0.02 else Ui.RED)
+	_text(Vector2(PAD, 128), "Slow-mo" if level.meter > 0.02 else "Slow-mo empty", 20, Ui.TEAL if level.meter > 0.02 else Ui.RED)
 	_paint.draw_style_box(Ui.box(Color(Ui.INK, 0.85), Color.TRANSPARENT, 0, 5), Rect2(c.x - 78, 18, 156, 60))
 	# Top right: target count and missiles left
 	var tw := Ui.font(600).get_string_size(_goons.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
-	_text(Vector2(sz.x - PAD - tw - 218, 54), "गुंडे", 24, Ui.IVORY, HORIZONTAL_ALIGNMENT_RIGHT, 200)
+	_text(Vector2(sz.x - PAD - tw - 218, 54), "Goons", 24, Ui.IVORY, HORIZONTAL_ALIGNMENT_RIGHT, 200)
 	_text(Vector2(sz.x - PAD - 100, 98), "×%d" % level.missiles, 30, Ui.AMBER if level.missiles > 2 else Ui.RED, HORIZONTAL_ALIGNMENT_RIGHT, 100)
 	if level.missiles:
 		var p := Vector2(sz.x - PAD - 74, 88)
@@ -168,7 +168,7 @@ func _draw_all() -> void:
 			_paint.draw_line(c + d * 11, c + d * 25, Ui.INK, 8.0)
 			_paint.draw_line(c + d * 13, c + d * 23, Ui.IVORY, 4.0)
 	if level.bomb and level.bomb.progress > 0.0:
-		_text(Vector2(c.x - 170, c.y + 118), "बम बंद हो रहा है", 22, Ui.IVORY, HORIZONTAL_ALIGNMENT_CENTER, 340)
+		_text(Vector2(c.x - 170, c.y + 118), "Defusing the bomb", 22, Ui.IVORY, HORIZONTAL_ALIGNMENT_CENTER, 340)
 		_meter(Vector2(c.x - 170, c.y + 134), Vector2(340, 18), level.bomb.progress / Bomb.NEED, Ui.TEAL)
 	_draw_goal(sz)
 
@@ -184,9 +184,9 @@ func _draw_flight(sz: Vector2, c: Vector2) -> void:
 	_paint.draw_arc(c, 34, 0, TAU, 48, Color(Ui.INK, 0.7), 9.0, true)
 	_paint.draw_arc(c, 34, -PI / 2, -PI / 2 + TAU * left, 48, col, 5.0, true)
 	_paint.draw_circle(c, 4, Ui.IVORY)
-	_text(Vector2(c.x - h.x, c.y + h.y + 26), "ईंधन %d%%" % roundi(left * 100), 20, col)
-	_text(Vector2(c.x + h.x - 200, c.y + h.y + 26), "समय ×%.2f" % Engine.time_scale, 20, Ui.TEAL, HORIZONTAL_ALIGNMENT_RIGHT, 200)
-	_text(Vector2(0, sz.y - 26), "बाएँ-दाएँ मोड़ो   ·   दोबारा दबाओ: धमाका", 22, Ui.IVORY, HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+	_text(Vector2(c.x - h.x, c.y + h.y + 26), "Fuel %d%%" % roundi(left * 100), 20, col)
+	_text(Vector2(c.x + h.x - 200, c.y + h.y + 26), "Time ×%.2f" % Engine.time_scale, 20, Ui.TEAL, HORIZONTAL_ALIGNMENT_RIGHT, 200)
+	_text(Vector2(0, sz.y - 26), "Steer left and right   ·   Press again: blast", 22, Ui.IVORY, HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 
 
 ## Where to go next: the bomb once it can be defused, or the open gate.
@@ -208,4 +208,4 @@ func _draw_goal(sz: Vector2) -> void:
 	_paint.draw_colored_polygon(d.slice(0, 4), Ui.AMBER)
 	_paint.draw_polyline(d, Ui.INK, 4.0, true)
 	var m := roundi(level.player.global_position.distance_to(goal.global_position))
-	_text(s + Vector2(-60, 46), "%d मी" % m, 20, Ui.IVORY, HORIZONTAL_ALIGNMENT_CENTER, 120)
+	_text(s + Vector2(-60, 46), "%d m" % m, 20, Ui.IVORY, HORIZONTAL_ALIGNMENT_CENTER, 120)

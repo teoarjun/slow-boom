@@ -3,17 +3,18 @@ class_name LevelData
 ## the airport is fictional.
 
 const COUNT := 3
-const NAMES := ["चौक वाली गली", "मोड़ वाली पेठ", "इंद्रप्रस्थ इंटरनेशनल"]
+const NAMES := ["Market Street", "The Bend", "Indraprastha Airport"]
 const HINTS := [
-	"मिसाइल को गाड़ियों पर मारो: एक धमाका, कई गुंडे!",
-	"मिसाइल को मोड़ पर घुमाओ, गुंडे कोने के पीछे छिपे हैं।",
-	"बंधक नीले घेरे में हैं। उनके और बम के पास धमाका मत करना!",
+	"Aim at the vehicles: one blast, many goons!",
+	"Steer round the bend: the goons hide behind the corner.",
+	"Hostages are in blue rings. No blasts near them or the bomb!",
 ]
-const PLACES := ["शनिवार वाडा, पुणे", "शिंदे छत्री, पुणे", "टर्मिनल 1, रनवे"]
+const PLACES := ["Shaniwar Wada, Pune", "Shinde Chhatri, Pune", "Terminal 1, runway"]
 const WALLS := ["ffb84a", "ff8f6b", "58cdc4", "ffd96a", "8bd47a", "ff9ebb", "74b3f2", "c9a0f0"]
 const TRIMS := ["fff4dc", "ffffff", "ffe6b5", "f3f0ff"]
 const AWNINGS := ["f0433f", "17a398", "ff9f1c", "3b78e0", "9b4dca"]
-const SIGNS := ["अमृत चहा", "वडापाव", "मिसळ हाऊस", "साडी सेंटर", "पुस्तकालय", "मिठाई घर", "सायकल मार्ट", "फूल भंडार", "उसाचा रस", "किराणा", "लस्सी वाला", "चप्पल सेंटर"]
+## The length of a name also picks the look of its building (Building._cell), so keep lengths when renaming.
+const SIGNS := ["Chai Hut", "Snacks", "Misal Hut", "Saree Shop", "Book Shop", "Sweetbox", "Cycle World", "Rose Shop", "Juice Co", "Kirana", "Lassi Wala", "Chappal Hut"]
 const PAINTS := ["f0433f", "2f86eb", "ffffff", "ffc928", "22b07d", "ff7ab8"]
 
 
@@ -360,7 +361,7 @@ static func _airport(l: Level, rng: RandomNumberGenerator) -> void:
 	var term := {"wall": Color("fff3dc"), "trim": Color("ff8a3d"), "glass": true, "tiled": false}
 	l.add_building(Vector3(-19, 0, -66), 0.0, Vector3i(5, 3, 2), term)
 	var main := term.duplicate()
-	main.sign_text = NAMES[2]
+	main.sign_text = "Indraprastha Terminal"
 	l.add_building(Vector3(0, 0, -66), 0.0, Vector3i(7, 4, 2), main)
 	l.add_building(Vector3(19, 0, -66), 0.0, Vector3i(5, 3, 2), term)
 	l.add_building(Vector3(38, 0, -58), 0.0, Vector3i(1, 6, 1), {"wall": Color("fff3dc"), "trim": Color("f0433f"), "glass": true, "tiled": false})

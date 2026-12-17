@@ -1,35 +1,61 @@
-# स्लो-बूम (Slow-Boom)
+# Slow-Boom
 
-स्लो-मोशन मिसाइल वाला थर्ड-पर्सन ऐक्शन गेम, पुणे की धूप भरी गलियों में, चटख कार्टून अंदाज़ में। पहले फ़ोन के लिए बना है। Godot **4.8-stable** (standard, mono नहीं), GDScript।
+A third-person action game about one thing: fire a missile, time slows down, and you steer it into the goons. Set in bright, cartoon streets inspired by Pune, India. Built for phones first, also plays on PC.
 
-## चलाना
+![Steering the missile](docs/images/missile.jpg)
+
+| Menu | Explosion |
+|---|---|
+| ![Menu](docs/images/menu.jpg) | ![Explosion](docs/images/explosion.jpg) |
+
+## The reality of this game
+
+**This is an AI-built prototype, not a finished game.** I gave the idea, the references and the feedback. Claude wrote the code.
+
+| | |
+|---|---|
+| **Made by** | [teoarjun](https://github.com/teoarjun), directing AI |
+| **AI used** | Claude Opus 5.5 in Claude Code (code, art direction in code, tests, documents), and Muse |
+| **Engine** | Godot 4.8, GDScript |
+| **Time** | About 5 hours 20 minutes from the first build prompt to the finished redesign on 17 December 2026. Claude was actively working for roughly 2 hours 40 minutes of that |
+| **Code** | About 4,900 lines of GDScript, written by AI |
+| **Not made by AI here** | The characters are free CC0 models by Quaternius, recoloured and changed by code. The font is Baloo 2 |
+| **Works** | 3 missions, 5 heroes, stars, touch controls, Linux and Android builds |
+| **Not done** | Never tested on a real phone, no iPhone build yet, no music, no multiplayer |
+
+**[How it was made](docs/MAKING_OF.md)** has every prompt, the timeline, what went wrong and what is still missing.
+
+## Run it
+
+Use Godot **4.8-stable** (standard, not mono).
 
 ```bash
-git lfs install && git clone <repo> && cd slow-boom
-godot --path .                 # खेलो
-godot -e --path .              # एडिटर
+git lfs install
+git clone https://github.com/teoarjun/slow-boom.git && cd slow-boom
+godot --path .                 # play
+godot -e --path .              # editor
 ```
 
-| बटन | काम |
+| Key | Action |
 |---|---|
-| WASD / तीर, Shift, Space | चलो, तेज़, कूदो |
-| माउस | देखो; उड़ान में मिसाइल मोड़ो (WASD से भी) |
-| बायाँ क्लिक / F | मिसाइल चलाओ; उड़ान में दोबारा दबाओ तो वहीं धमाका |
-| V | हीरो का चेहरा देखो |
-| R / Esc | लेवल फिर से / मेन्यू |
+| WASD / arrows, Shift, Space | Move, sprint, jump |
+| Mouse | Look; steer the missile in flight (WASD also works) |
+| Left click / F | Fire; press again in flight to explode there |
+| V | See the hero's face |
+| R / Esc | Restart level / menu |
 
-गेमपैड और टच भी चलते हैं। Linux पर टच बटन देखने के लिए: `godot --path . --resolution 1600x720 -- --touch`
+Gamepad and touch also work. To see the touch buttons on a PC: `godot --path . --resolution 1600x720 -- --touch`
 
-## टेस्ट
+## Tests
 
 ```bash
-godot --headless --path . res://tests/autotest.tscn                  # पूरा गेम अपने-आप खेलता है
-godot --path . res://tests/autotest.tscn -- --shots=/tmp/shots       # साथ में स्क्रीनशॉट (फ़ोल्डर पहले से हो)
-godot --path . res://tests/shots.tscn -- --out=/tmp/shots            # हर जगह और मेन्यू की तस्वीरें, बिना खेले
-godot --path . res://tests/fx_shots.tscn -- /tmp/shots               # मिसाइल और धमाका
-godot --path . --resolution 1600x720 res://tests/ui_shots.tscn -- --out=/tmp/shots --touch   # HUD और टच बटन
-godot --headless --path . res://tests/bake.tscn                      # AvatarDefs बदलने के बाद किरदार दोबारा बनाओ
-godot --path . res://tests/perf.tscn                                 # इस GPU पर fps
+godot --headless --path . res://tests/autotest.tscn                  # plays the whole game by itself
+godot --path . res://tests/autotest.tscn -- --shots=/tmp/shots       # the same, with screenshots (folder must exist)
+godot --path . res://tests/shots.tscn -- --out=/tmp/shots            # stills of every place and the menu, without playing
+godot --path . res://tests/fx_shots.tscn -- /tmp/shots               # missile and explosion
+godot --path . --resolution 1600x720 res://tests/ui_shots.tscn -- --out=/tmp/shots --touch   # HUD and touch buttons
+godot --headless --path . res://tests/bake.tscn                      # rebuild characters after changing AvatarDefs
+godot --path . res://tests/perf.tscn                                 # fps on this GPU
 ```
 
 ## Build
@@ -37,6 +63,10 @@ godot --path . res://tests/perf.tscn                                 # इस GP
 - Linux: `mkdir -p build/linux && godot --headless --path . --export-release Linux`
 - Android: `mkdir -p build/android && godot --headless --path . --export-debug Android`
 - iPhone: [docs/IOS.md](docs/IOS.md)
-- कोड की बनावट और फ़ैसले: [docs/DESIGN.md](docs/DESIGN.md)
+- Code structure and decisions: [docs/DESIGN.md](docs/DESIGN.md)
 
-Font: Baloo 2 (SIL OFL, `assets/fonts/OFL.txt`)। किरदार: Quaternius (CC0, `assets/source/quaternius/LICENSE.txt`)। बाक़ी मॉडल और आवाज़ें कोड से बनती हैं।
+## Credits
+
+- Characters: [Quaternius](https://quaternius.com), CC0 (`assets/source/quaternius/LICENSE.txt`)
+- Font: Baloo 2, SIL OFL (`assets/fonts/OFL.txt`)
+- All other models and the sounds are generated by the code in this repo
