@@ -17,6 +17,7 @@ var time_left := 120.0
 var missiles := 8
 var quota := 0.75  ## share of goons to beat before the gate opens / bomb can be defused
 var finale := false
+var shade_area := Rect2()  ## ground covered by the baked sun shade
 
 var player: Player
 var camera: GameCamera
@@ -37,10 +38,12 @@ var _impact_t := 0.0
 var _focus_at := Vector3.ZERO
 var _tick := 0
 var _ready_to_exit := false
+var _unseen: Array[RID] = []  ## invisible boundary walls cast no shade
 
 
 func _ready() -> void:
 	SlowMo.reset()
+	MeshKit.shader("road").set_shader_parameter("shade_on", 0.0)
 	Debris.alive.clear()
 	LevelData.build(self)
 	camera = GameCamera.new()
@@ -60,6 +63,39 @@ func _ready() -> void:
 		bomb.defused.connect(_win)
 		bomb.triggered.connect(func(): _lose.call_deferred("मिसाइल बम से टकरा गई!"))
 	player.fired.connect(_on_fired)
+
+	await get_tree().physics_frame  # ray casts need the physics world filled
+	await get_tree().physics_frame
+	bake_shade()
+
+
+## Static sunlight: one ray per half metre of ground towards the sun, stored in a small texture.
+## Walls break in this game, so it is baked here and again after a chain, not in the editor.
+func bake_shade() -> void:
+	if shade_area.size == Vector2.ZERO or not is_inside_tree():
+		return
+	var step := 0.5
+	var w := int(shade_area.size.x / step)
+	var h := int(shade_area.size.y / step)
+	var sun: Vector3 = LevelData.LOOKS[id].dir.normalized() * 60.0
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.new()
+	q.collision_mask = Game.LAYER_WORLD
+	q.exclude = _unseen
+	var data := PackedByteArray()
+	data.resize(w * h)
+	for y in h:
+		for x in w:
+			q.from = Vector3(shade_area.position.x + (x + 0.5) * step, 0.25, shade_area.position.y + (y + 0.5) * step)
+			q.to = q.from + sun
+			data[y * w + x] = 0 if space.intersect_ray(q) else 255
+	var img := Image.create_from_data(w, h, false, Image.FORMAT_L8, data)
+	img.resize(mini(w * 2, 1024), mini(h * 2, 1024), Image.INTERPOLATE_BILINEAR)
+	img.convert(Image.FORMAT_RGBA8)  # single-channel uploads come out white on some drivers
+	var m := MeshKit.shader("road")
+	m.set_shader_parameter("shade", ImageTexture.create_from_image(img))
+	m.set_shader_parameter("shade_area", Vector4(shade_area.position.x, shade_area.position.y, shade_area.size.x, shade_area.size.y))
+	m.set_shader_parameter("shade_on", 1.0)
 
 
 func start() -> void:
@@ -195,6 +231,7 @@ static func stars_for(kills: int) -> int:
 func _end_impact() -> void:
 	_impact = false
 	best_shot = maxi(best_shot, shot_kills)
+	bake_shade()
 	shot_scored.emit(shot_kills, stars_for(shot_kills))
 	SlowMo.to(1.0, 5.0)
 	if over:
@@ -313,5 +350,7 @@ func add_solid(pos: Vector3, size: Vector3, visual: MeshKit = null, col := Color
 	s.add_child(cs)
 	s.position = pos
 	add_child(s)
+	if size.y > 15.0:
+		_unseen.append(s.get_rid())
 	if visual:
 		visual.box(pos, size, col)

@@ -88,13 +88,13 @@ static func palace(l: Level, xf: Transform3D) -> void:
 	for i in 12:
 		k.ball(Vector3(-12 + i * 2.2, 0.5, 2.5), Vector3(0.95, 0.5 + 0.12 * (i % 3), 0.5), Color("49875c").lightened(0.03 * (i % 3)), 7, 5)
 	k.xf = Transform3D.IDENTITY
-	l.add_child(k.node())
+	LevelData._static(l, k)
 	_solid(l, xf, Vector3(0, 5.5, -2.2), Vector3(26, 11, 6.6))
 
 
 ## Shinde Chhatri: carved basalt spire with clustered turrets beside a columned hall. Front is +Z.
 static func chhatri(l: Level, xf: Transform3D) -> void:
-	l.add_child(chhatri_kit(xf).node())
+	LevelData._static(l, chhatri_kit(xf))
 	_solid(l, xf, Vector3(0, 6, 0), Vector3(17, 12, 9))
 
 
@@ -163,7 +163,7 @@ static func mandapa(l: Level, pos: Vector3) -> void:
 		for t in 8:
 			var q := t / 8.0
 			k.lit().ball(Vector3(cos(a) * lerpf(1.2, 5.0, q), lerpf(5.0, 4.4, sqrt(q)), sin(a) * lerpf(1.2, 5.0, q)), Vector3.ONE * 0.05, BULB, 4, 2)
-	l.add_child(k.node())
+	LevelData._static(l, k)
 	_solid(l, Transform3D(Basis.IDENTITY, pos), Vector3(0, 2.4, 0), Vector3(8.6, 4.8, 8.6))
 
 
@@ -180,7 +180,7 @@ static func lit_temple(l: Level, pos: Vector3, yaw: float, size := 1.0) -> void:
 		g.arch(Vector3(-12 + i * 2.4, 3.2, 5.55), 1.5, 3.4, Color("ffc270"), 0.0)
 	for t in [[0, 0, 3.4, 15], [-6.4, 0, 2.4, 10.5], [6.4, 0, 2.4, 10.5], [-11, 1, 1.7, 7.5], [11, 1, 1.7, 7.5], [-3.4, 3, 1.4, 6], [3.4, 3, 1.4, 6]]:
 		_spire(g, Vector3(t[0], 7.2, t[1]), t[2], t[3], lo, hi, 8)
-	l.add_child(k.node())
+	LevelData._static(l, k)
 
 
 ## Street lamp: slim post, one short arm, a bright LED head.
@@ -193,15 +193,15 @@ static func lamp(k: MeshKit, p: Vector3, toward: Vector3, col: Color) -> void:
 	k.lit().box(p + Vector3(0, 5.55, 0) + toward * 1.3, Vector3(0.18, 0.04, 0.18) + toward.abs() * 0.36, col.lerp(Color.WHITE, 0.5))
 
 
-## Warm festival bulbs strung across the road.
+## Festival bunting across the road: a rope of bright paper flags.
 static func string_lights(k: MeshKit, a: Vector3, b: Vector3) -> void:
-	var n := 26
+	var n := 22
 	var last := a
 	for i in n + 1:
 		var t := float(i) / n
 		var p := a.lerp(b, t) + Vector3.DOWN * sin(t * PI) * 1.2
 		if i:
 			var d := p - last
-			k.box((p + last) * 0.5, Vector3(d.length() if absf(d.x) > absf(d.z) else 0.015, 0.015, 0.015 if absf(d.x) > absf(d.z) else d.length()), Color("2b2d4a"), Vector3(0, 0, atan2(d.y, d.x)) if absf(d.x) > absf(d.z) else Vector3(-atan2(d.y, d.z), 0, 0))
-		k.lit().ball(p + Vector3.DOWN * 0.08, Vector3(0.055, 0.075, 0.055), BULB, 5, 3)
+			k.box((p + last) * 0.5, Vector3(d.length(), 0.02, 0.02), Color("2b2d4a"), Vector3(0, 0, atan2(d.y, d.x)))
+			k.box((p + last) * 0.5 + Vector3.DOWN * 0.26, Vector3(0.46, 0.5, 0.015), Color(["ff9a1f", "fff6e0", "22b573", "ff4f8b", "ffd23f"][i % 5]), Vector3(PI, 0, 0), Vector2(0.04, 1))
 		last = p

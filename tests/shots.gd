@@ -20,7 +20,7 @@ func _ready() -> void:
 		Game.avatar_id = i
 		main.menu._change(0)
 		main.menu._select(i % 3, false)
-		for n in 70:
+		for n in 30:
 			await get_tree().process_frame
 		await still("%s/menu_%d.png" % [out, i])
 	if "--menu" in OS.get_cmdline_user_args():
@@ -42,7 +42,7 @@ func _ready() -> void:
 		l.player.yaw = s[3]
 		l.player.pitch = s[4]
 		l.player._face = s[3]
-		for i in 40:
+		for i in 16:
 			await get_tree().process_frame
 		await still("%s/%d_%s.png" % [out, s[0], s[1]])
 	get_tree().quit()

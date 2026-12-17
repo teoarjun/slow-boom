@@ -92,13 +92,14 @@ static func key_light(look: Dictionary) -> DirectionalLight3D:
 	return sun
 
 
-## Asphalt gets its own mesh so it can use the road shader.
-static func road(l: Node, boxes: Array) -> void:
+## Everything flat underfoot uses the road shader, which carries the baked sun shade.
+static func road(l: Node, boxes: Array, col := Color("7d84a0")) -> void:
 	var k := MeshKit.new()
 	for b in boxes:
-		k.box(b[0], b[1], Color("6f7690"))
+		k.box(b[0], b[1], col)
 	var n := k.node()
 	n.material_override = MeshKit.shader("road")
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	l.add_child(n)
 
 
@@ -124,22 +125,50 @@ static func _row(l: Level, rng: RandomNumberGenerator, a: Vector3, b: Vector3, f
 		n += 1
 
 
-static func _tree(k: MeshKit, p: Vector3, s := 1.0) -> void:
-	var bark := Color("896246")
-	k.cyl(p + Vector3(0, 1.4 * s, 0), 0.24 * s, 0.15 * s, 2.8 * s, bark, Vector3.ZERO, 8)
-	for a in 4:
-		var d := Vector3(cos(a * 1.7), 0, sin(a * 1.7))
-		k.cyl(p + (Vector3(0, 3.1, 0) + d * 0.5) * s, 0.1 * s, 0.04 * s, 1.5 * s, bark, Vector3(d.z * 0.7, 0, -d.x * 0.7), 6)
-	for i in 15:
-		var a := i * 2.4
-		var r := 0.35 + 1.25 * sqrt(i / 15.0)
-		var o := Vector3(cos(a) * r, 3.5 + 1.0 * sin(i * 1.9) * (1.2 - r * 0.45) + 0.3, sin(a) * r)
-		k.ball(p + o * s, Vector3(0.72, 0.5, 0.72) * s * (0.8 + 0.3 * absf(sin(i * 3.1))), Color("418257").lightened(clampf((o.y - 3.0) * 0.07, 0.0, 0.16)), 7, 4)
-	k.cyl(p + Vector3(0, 0.2, 0), 0.8 * s, 0.75 * s, 0.4, Color("8d877d"), Vector3.ZERO, 12)
+static func _trees(l: Level, at: Array, s: float) -> void:
+	var xfs := []
+	for i in at.size():
+		xfs.append(Transform3D(Basis(Vector3.UP, i * 1.3).scaled(Vector3.ONE * s), at[i]))
+		l.add_solid(at[i] + Vector3.UP * 1.3 * s, Vector3(0.6, 2.6 * s, 0.6))
+	Props.scatter(l, "tree", xfs, 140.0)
 
 
-static func _ground(l: Level, k: MeshKit, centre: Vector3, size: Vector2, col: String) -> void:
-	l.add_solid(centre + Vector3.DOWN * 0.5, Vector3(size.x, 1, size.y), k, Color(col))
+## Each entry: [kit, position, side the customers stand on].
+static func _stalls(l: Level, list: Array) -> void:
+	const SOLID := {"chai": Vector3(2.0, 1.1, 0.9), "fruit": Vector3(2.0, 1.2, 1.1), "scooter": Vector3(1.6, 1.0, 0.5)}
+	var by := {}
+	for e in list:
+		if not by.has(e[0]):
+			by[e[0]] = []
+		by[e[0]].append(Props.spot(e[1], e[2]))
+		if SOLID.has(e[0]):
+			var z: Vector3 = SOLID[e[0]]
+			l.add_solid(e[1] + Vector3.UP * z.y * 0.5, Vector3(z.z, z.y, z.x) if absf(e[2].x) > 0.5 else z)
+	for id in by:
+		Props.scatter(l, id, by[id], 60.0)
+
+
+static func _kerbs(l: Node, a: Vector3, b: Vector3) -> void:
+	var dir := (b - a).normalized()
+	var side := Vector3(-dir.z, 0, dir.x)
+	var xfs := []
+	for i in int(a.distance_to(b) / 4.0):
+		xfs.append(Props.spot(a + dir * (i * 4.0 + 2.0), side))
+	Props.scatter(l, "kerb", xfs)
+
+
+static func _dashes(l: Node, a: Vector3, b: Vector3) -> void:
+	var dir := (b - a).normalized()
+	var xfs := []
+	for i in int(a.distance_to(b) / 6.0) + 1:
+		xfs.append(Props.spot(a + dir * i * 6.0, dir))
+	Props.scatter(l, "dash", xfs)
+
+
+static func _ground(l: Level, centre: Vector3, size: Vector2, col: String) -> void:
+	l.add_solid(centre + Vector3.DOWN * 0.5, Vector3(size.x, 1, size.y))
+	l.shade_area = Rect2(centre.x - size.x * 0.5, centre.z - size.y * 0.5, size.x, size.y)
+	road(l, [[centre + Vector3.DOWN * 0.05, Vector3(size.x, 0.1, size.y)]], Color(col))
 
 
 static func _skyline(l: Node, rng: RandomNumberGenerator, c: Vector3, r: float) -> void:
@@ -157,6 +186,12 @@ static func _skyline(l: Node, rng: RandomNumberGenerator, c: Vector3, r: float) 
 	l.add_child(n)
 
 
+static func _static(l: Node, k: MeshKit) -> void:
+	var n := k.node()
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # its shade is baked, see Level.bake_shade
+	l.add_child(n)
+
+
 static func _paint(rng: RandomNumberGenerator) -> Color:
 	return Color(PAINTS[rng.randi() % PAINTS.size()])
 
@@ -166,36 +201,37 @@ static func _street_one(l: Level, rng: RandomNumberGenerator) -> void:
 	l.missiles = 9
 	var k := MeshKit.new()
 	k.grime = 0.3
-	_ground(l, k, Vector3(0, 0, -62), Vector2(70, 190), "d9c39a")
+	_ground(l, Vector3(0, 0, -62), Vector2(70, 190), "d9c39a")
 	road(l, [[Vector3(0, 0.02, -62), Vector3(10, 0.06, 160)]])
 	for s in [-1, 1]:
-		k.box(Vector3(6.6 * s, 0.05, -62), Vector3(3.0, 0.12, 160), Color("e9d3a8"))
-		for i in 40:
-			k.box(Vector3(5.1 * s, 0.06, 16 - i * 4.0), Vector3(0.25, 0.16, 2.0), Color("ffd02e") if i % 2 else Color("3a3d5c"))
+		road(l, [[Vector3(6.6 * s, 0.05, -62), Vector3(3.0, 0.12, 160)]], Color("f2d9a6"))
 		if s < 0:
 			_row(l, rng, Vector3(-8.4, 0, 16), Vector3(-8.4, 0, -88), Vector3(1, 0, 0), 0)
 			_row(l, rng, Vector3(-8.4, 0, -120), Vector3(-8.4, 0, -134), Vector3(1, 0, 0), 3)
 		else:
 			_row(l, rng, Vector3(8.4, 0, 16), Vector3(8.4, 0, -134), Vector3(-1, 0, 0), 6)
 		l.add_solid(Vector3(17.5 * s, 8, -62), Vector3(1, 18, 190))
-	for i in 24:
-		k.box(Vector3(0, 0.06, 12 - i * 6.0), Vector3(0.14, 0.03, 2.6), Color("cbc9bf"))
+	_kerbs(l, Vector3(-5.1, 0, 17), Vector3(-5.1, 0, -141))
+	_kerbs(l, Vector3(5.1, 0, 17), Vector3(5.1, 0, -141))
+	_dashes(l, Vector3(0, 0, 12), Vector3(0, 0, -132))
 	l.add_solid(Vector3(0, 8, 18), Vector3(40, 18, 1))
 	for z in [-8, -42, -76, -108]:
 		Landmarks.string_lights(k, Vector3(-8, 8.2, z), Vector3(8, 8.2, z))
+	var lamps := []
 	for i in 14:
 		var s := -1 if i % 2 else 1
-		var at := Vector3(5.6 * s, 0, 8 - i * 10.5)
-		Landmarks.lamp(k, at, Vector3(-s, 0, 0), Landmarks.WARM)
-	for p in [Vector3(-6.8, 0, 4), Vector3(6.8, 0, -24), Vector3(-6.8, 0, -60), Vector3(6.8, 0, -96)]:
-		_tree(k, p)
-		l.add_solid(p + Vector3.UP * 1.3, Vector3(0.6, 2.6, 0.6))
+		lamps.append(Props.spot(Vector3(5.6 * s, 0, 8 - i * 10.5), Vector3(-s, 0, 0)))
+	Props.scatter(l, "lamp", lamps)
+	_trees(l, [Vector3(-6.8, 0, 4), Vector3(6.8, 0, -24), Vector3(-6.8, 0, -60), Vector3(6.8, 0, -96)], 1.0)
+	_stalls(l, [["chai", Vector3(6.5, 0, 3), Vector3.LEFT], ["fruit", Vector3(-6.5, 0, -19), Vector3.RIGHT], ["chai", Vector3(-6.5, 0, -39), Vector3.RIGHT], ["fruit", Vector3(6.5, 0, -62), Vector3.LEFT], ["chai", Vector3(6.5, 0, -90), Vector3.LEFT], ["fruit", Vector3(6.5, 0, -123), Vector3.LEFT],
+		["scooter", Vector3(6.1, 0, 7), Vector3.LEFT], ["scooter", Vector3(-6.1, 0, -8), Vector3.RIGHT], ["scooter", Vector3(6.1, 0, -40), Vector3.LEFT], ["scooter", Vector3(-6.1, 0, -78), Vector3.RIGHT],
+		["pots", Vector3(7.9, 0, -8), Vector3.LEFT], ["pots", Vector3(-7.9, 0, -1), Vector3.RIGHT], ["pots", Vector3(-7.9, 0, -29), Vector3.RIGHT], ["pots", Vector3(7.9, 0, -49), Vector3.LEFT], ["pots", Vector3(-7.9, 0, -69), Vector3.RIGHT]])
 	_skyline(l, rng, Vector3(0, 0, -60), 125)
 	# A wall with one gap: thread the missile through, or fly over.
 	for s in [-1, 1]:
 		l.add_solid(Vector3(5.4 * s, 1.6, -70), Vector3(6.2, 3.2, 0.8), k, Color("a78b72"))
 		k.box(Vector3(5.4 * s, 3.3, -70), Vector3(6.4, 0.2, 1.1), Color("bd9c79"))
-	l.add_child(k.node())
+	_static(l, k)
 	l.add_vehicle("rickshaw", Vector3(3.2, 0, -26), 0.3)
 	l.add_vehicle("rickshaw", Vector3(0.4, 0, -29), -0.5)
 	l.add_goons(Vector3(1.5, 0.1, -27.5), 5, 3.4)
@@ -231,7 +267,7 @@ static func _street_two(l: Level, rng: RandomNumberGenerator) -> void:
 	l.missiles = 9
 	var k := MeshKit.new()
 	k.grime = 0.3
-	_ground(l, k, Vector3(40, 0, -40), Vector2(170, 140), "dcc8a2")
+	_ground(l, Vector3(40, 0, -40), Vector2(170, 140), "dcc8a2")
 	road(l, [[Vector3(0, 0.02, -27), Vector3(9, 0.06, 90)], [Vector3(48, 0.02, -67.5), Vector3(87, 0.06, 9)]])
 	_row(l, rng, Vector3(-7.4, 0, 16), Vector3(-7.4, 0, -74), Vector3(1, 0, 0), 2)
 	_row(l, rng, Vector3(7.4, 0, 16), Vector3(7.4, 0, -59), Vector3(-1, 0, 0), 9)
@@ -246,23 +282,30 @@ static func _street_two(l: Level, rng: RandomNumberGenerator) -> void:
 	l.add_solid(Vector3(0, 8, 18), Vector3(34, 18, 1))
 	for z in [2, -14, -34, -52]:
 		Landmarks.string_lights(k, Vector3(-7, 7.6, z), Vector3(7, 7.6, z))
-	for p in [Vector3(-5.8, 0, -8), Vector3(5.8, 0, -44), Vector3(30, 0, -73), Vector3(62, 0, -62)]:
-		_tree(k, p, 0.9)
-		l.add_solid(p + Vector3.UP * 1.2, Vector3(0.6, 2.4, 0.6))
+	_trees(l, [Vector3(-5.8, 0, -8), Vector3(5.8, 0, -44), Vector3(30, 0, -73), Vector3(62, 0, -62)], 0.9)
+	_kerbs(l, Vector3(-4.6, 0, 17), Vector3(-4.6, 0, -71))
+	_kerbs(l, Vector3(4.6, 0, 17), Vector3(4.6, 0, -62))
+	_kerbs(l, Vector3(5, 0, -62.9), Vector3(89, 0, -62.9))
+	_kerbs(l, Vector3(-4, 0, -72.1), Vector3(89, 0, -72.1))
+	_dashes(l, Vector3(0, 0, 12), Vector3(0, 0, -56))
+	_dashes(l, Vector3(10, 0, -67.5), Vector3(88, 0, -67.5))
+	_stalls(l, [["fruit", Vector3(5.8, 0, 3), Vector3.LEFT], ["chai", Vector3(-5.8, 0, -18), Vector3.RIGHT], ["chai", Vector3(5.8, 0, -52), Vector3.LEFT], ["fruit", Vector3(19, 0, -73.4), Vector3.BACK], ["chai", Vector3(45, 0, -61.6), Vector3.FORWARD], ["fruit", Vector3(70, 0, -73.4), Vector3.BACK],
+		["scooter", Vector3(-5.6, 0, 6), Vector3.RIGHT], ["scooter", Vector3(5.6, 0, -10), Vector3.LEFT], ["scooter", Vector3(-5.6, 0, -47), Vector3.RIGHT], ["scooter", Vector3(38, 0, -61.8), Vector3.FORWARD], ["scooter", Vector3(80, 0, -61.8), Vector3.FORWARD],
+		["pots", Vector3(6.9, 0, -15), Vector3.LEFT], ["pots", Vector3(-6.9, 0, -38), Vector3.RIGHT], ["pots", Vector3(26, 0, -74.5), Vector3.BACK], ["pots", Vector3(54, 0, -60.5), Vector3.FORWARD]])
 	_skyline(l, rng, Vector3(40, 0, -40), 130)
 	Landmarks.chhatri(l, Transform3D(Basis.IDENTITY, Vector3(1, 0, -80.5)))
 	Landmarks.lit_temple(l, Vector3(150, 6, -92), -PI / 2, 1.5)
+	var lamps := []
 	for i in 8:
 		var s := -1 if i % 2 else 1
-		var a := Vector3(5.2 * s, 0, 6 - i * 8.5)
-		Landmarks.lamp(k, a, Vector3(-s, 0, 0), Landmarks.WARM)
-		var b := Vector3(14 + i * 10.0, 0, -67.5 + 5.2 * s)
-		Landmarks.lamp(k, b, Vector3(0, 0, -s), Landmarks.WARM)
+		lamps.append(Props.spot(Vector3(5.2 * s, 0, 6 - i * 8.5), Vector3(-s, 0, 0)))
+		lamps.append(Props.spot(Vector3(14 + i * 10.0, 0, -67.5 + 5.2 * s), Vector3(0, 0, -s)))
+	Props.scatter(l, "lamp", lamps)
 	# Low arch: fly under it.
 	for s in [-1, 1]:
 		l.add_solid(Vector3(4.6 * s, 2.5, -24), Vector3(3.0, 5, 1.2), k, Color("a78b72"))
 	l.add_solid(Vector3(0, 5.9, -24), Vector3(12.2, 1.8, 1.2), k, Color("b1895e"))
-	l.add_child(k.node())
+	_static(l, k)
 	l.add_vehicle("rickshaw", Vector3(-2.2, 0, -33), 0.2)
 	l.add_vehicle("gas", Vector3(1.2, 0, -36))
 	l.add_goons(Vector3(-0.5, 0.1, -35), 5, 3.2)
@@ -290,10 +333,10 @@ static func _airport(l: Level, rng: RandomNumberGenerator) -> void:
 	l.quota = 0.8
 	var k := MeshKit.new()
 	k.grime = 0.3
-	_ground(l, k, Vector3(0, 0, -40), Vector2(150, 150), "a9b3c4")
+	_ground(l, Vector3(0, 0, -40), Vector2(150, 150), "a8d48c")
 	road(l, [[Vector3(0, 0.02, -24), Vector3(112, 0.04, 88)]])
 	for i in 9:
-		k.box(Vector3(-40 + i * 10, 0.05, -22), Vector3(0.18, 0.02, 60), Color("cea226"))
+		k.box(Vector3(-40 + i * 10, 0.05, -22), Vector3(0.18, 0.02, 60), Color("ffd02e"))
 		for t in 8:
 			k.lit().ball(Vector3(-40 + i * 10, 0.08, 6 - t * 8), Vector3(0.1, 0.06, 0.1), Color("40f2f5") if i % 2 else Color("ffa33a"), 6, 3)
 	k.box(Vector3(0, 0.05, -1), Vector3(110, 0.02, 0.35), Color("d2d6da"))
@@ -307,20 +350,20 @@ static func _airport(l: Level, rng: RandomNumberGenerator) -> void:
 	for s in [-1, 1]:
 		l.add_solid(Vector3(56 * s, 8, -35), Vector3(1, 18, 120))
 		for i in 12:
-			k.box(Vector3(55 * s, 1.5, 15 - i * 8.5), Vector3(0.2, 3, 8.3), Color("828ea3"))
+			k.box(Vector3(55 * s, 1.5, 15 - i * 8.5), Vector3(0.2, 3, 8.3), Color("5fb7e8"))
 	l.add_solid(Vector3(0, 8, 20), Vector3(114, 18, 1))
 	l.add_solid(Vector3(0, 8, -82), Vector3(114, 18, 1))
-	k.box(Vector3(0, 1.5, 19), Vector3(112, 3, 0.2), Color("828ea3"))
+	k.box(Vector3(0, 1.5, 19), Vector3(112, 3, 0.2), Color("5fb7e8"))
 	_skyline(l, rng, Vector3(0, 0, -40), 120)
 	_plane(k, l, Vector3(-32, 0, -34), 0.5)
-	l.add_child(k.node())
-	var term := {"wall": Color("8a9bb2"), "trim": Color("afb8c3"), "glass": true, "tiled": false}
+	_static(l, k)
+	var term := {"wall": Color("fff3dc"), "trim": Color("ff8a3d"), "glass": true, "tiled": false}
 	l.add_building(Vector3(-19, 0, -66), 0.0, Vector3i(5, 3, 2), term)
 	var main := term.duplicate()
 	main.sign_text = NAMES[2]
 	l.add_building(Vector3(0, 0, -66), 0.0, Vector3i(7, 4, 2), main)
 	l.add_building(Vector3(19, 0, -66), 0.0, Vector3i(5, 3, 2), term)
-	l.add_building(Vector3(38, 0, -58), 0.0, Vector3i(1, 6, 1), {"wall": Color("8a9bb2"), "trim": Color("d45e26"), "glass": true, "tiled": false})
+	l.add_building(Vector3(38, 0, -58), 0.0, Vector3i(1, 6, 1), {"wall": Color("fff3dc"), "trim": Color("f0433f"), "glass": true, "tiled": false})
 	# Bomb in the middle, hostages on both sides, goons everywhere else.
 	l.bomb = Bomb.new()
 	l.bomb.level = l
@@ -374,8 +417,8 @@ static func _plane(k: MeshKit, l: Level, p: Vector3, yaw: float) -> void:
 
 static func plane_kit(k: MeshKit, xf: Transform3D) -> void:
 	k.xf = xf
-	var w := Color("d7dce4")
-	var tail := Color("20639e")
+	var w := Color("ffffff")
+	var tail := Color("ff7a2e")
 	var g := k.gloss()
 	g.cyl(Vector3(0, 3.4, 0), 1.8, 1.8, 18, w, Vector3(PI / 2, 0, 0), 24)
 	g.ball(Vector3(0, 3.4, -9), Vector3(1.8, 1.8, 3.2), w, 24, 12)
@@ -390,7 +433,7 @@ static func plane_kit(k: MeshKit, xf: Transform3D) -> void:
 		for i in 16:
 			var on: bool = (i * 7 + s) % 5 != 0
 			(k.lit() if on else k).box(Vector3(1.78 * s, 3.75, -7 + i * 0.95), Vector3(0.06, 0.4, 0.3), Color("ffc270") if on else Color("2b2d4a"))
-		k.box(Vector3(1.79 * s, 3.1, 0), Vector3(0.05, 0.12, 17), Color("e67f29"))
+		k.box(Vector3(1.79 * s, 3.1, 0), Vector3(0.05, 0.12, 17), Color("ff7a2e"))
 	g.box(Vector3(0, 6.7, 12.4), Vector3(0.24, 4.6, 2.8), tail, Vector3(0.45, 0, 0), Vector2(1, 0.55))
 	g.box(Vector3(0, 4.45, -10.6), Vector3(1.9, 0.5, 0.9), Color("2b2d4a"), Vector3(0.62, 0, 0))
 	for q in [Vector3(0, 0.5, -7), Vector3(-2.2, 0.5, 1.5), Vector3(2.2, 0.5, 1.5)]:

@@ -39,20 +39,23 @@ func _scene() -> void:
 	look.dir = Vector3(-0.35, 0.7, 0.6)  # sun in front, so the agent's face is lit
 	add_child(LevelData.day(look))
 	add_child(LevelData.key_light(look))
+	MeshKit.shader("road").set_shader_parameter("shade_on", 0.0)
 	LevelData.road(self, [[Vector3(0, 0.02, -40), Vector3(11, 0.06, 110)]])
 	var k := MeshKit.new()
 	k.grime = 0.3
 	for s in [-1, 1]:
 		k.box(Vector3(7.2 * s, 0.06, -40), Vector3(3.6, 0.16, 110), Color("e9d3a8"))
-		for i in 8:
-			var p := Vector3(5.7 * s, 0, -3.0 - i * 7.0 - (2.0 if s > 0 else 0.0))
-			Landmarks.lamp(k, p, Vector3(-s, 0, 0), Landmarks.WARM)
-	for i in 12:
-		k.box(Vector3(0, 0.06, -3 - i * 5.0), Vector3(0.12, 0.02, 2.2), Color.WHITE)
+		var lamps := []
+		for i in 5:
+			lamps.append(Props.spot(Vector3(5.7 * s, 0, -6.0 - i * 11.0 - (4.0 if s > 0 else 0.0)), Vector3(-s, 0, 0)))
+		Props.scatter(self, "lamp", lamps)
+		LevelData._kerbs(self, Vector3(5.5 * s, 0, 4), Vector3(5.5 * s, 0, -90))
+	LevelData._dashes(self, Vector3(0, 0, -3), Vector3(0, 0, -80))
+	Props.scatter(self, "chai", [Props.spot(Vector3(-6.9, 0, -7), Vector3.RIGHT)])
+	Props.scatter(self, "fruit", [Props.spot(Vector3(-6.9, 0, -19), Vector3.RIGHT)])
 	for z in [-9, -22, -36]:
 		Landmarks.string_lights(k, Vector3(-8, 7.4, z), Vector3(8, 7.4, z))
-	for p in [Vector3(-7.4, 0, -14), Vector3(7.2, 0, -24)]:
-		LevelData._tree(k, p, 1.1)
+	Props.scatter(self, "tree", [Props.spot(Vector3(-7.4, 0, -13), Vector3.RIGHT, 1.1), Props.spot(Vector3(7.2, 0, -24), Vector3.BACK, 1.1)])
 	add_child(k.node())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
