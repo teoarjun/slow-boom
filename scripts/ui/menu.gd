@@ -21,7 +21,6 @@ var _cam: Camera3D
 var _holo: Node3D
 var _holo_light: OmniLight3D
 var _models: Array[Node3D] = []
-var _near := 0.0  ## 1 = waist-up framing for the sculpted hero
 
 
 func _ready() -> void:
@@ -87,7 +86,6 @@ func _scene() -> void:
 	_avatar = Avatar.new()
 	_avatar.position = Vector3(0.98, 0.05, 0.35)
 	add_child(_avatar)
-	_avatar.play_arms("hold")
 	_avatar.add_child(GroundLight.blob(Vector2(1.2, 1.2)))
 	var pk := MeshKit.new()
 	pk.gloss().cyl(Vector3.ZERO, 0.05, 0.06, 0.025, Color("1a1d22"), Vector3.ZERO, 18)
@@ -240,7 +238,7 @@ func _change(step: int) -> void:
 	Game.avatar_id = wrapi(Game.avatar_id + step, 0, AvatarDefs.HEROES.size())
 	var d := AvatarDefs.HEROES[Game.avatar_id]
 	_avatar.setup(d)
-	_avatar.play_arms(d.get("hold", "hold"))
+	_avatar.play_arms("hold")
 	_name.text = d.name
 	_role.text = d.role
 	_dots.queue_redraw()
@@ -263,15 +261,11 @@ func _process(delta: float) -> void:
 	if _idle <= 0.0 and not _drag:
 		_spin = lerp_angle(_spin, REST + sin(_t * 0.5) * 0.07, 1.0 - exp(-2.5 * delta))
 	_avatar.rotation.y = _spin
-	var close := 1.0 if _avatar.def.has("model") else 0.0
-	_near = lerpf(_near, close, 1.0 - exp(-5.0 * delta)) if _t > 0.3 else close
-	# Meera balances the projector on her fingertips, the others hold it in the fist
-	var hand := _avatar.skel.global_transform * _avatar.skel.get_bone_global_pose(_avatar.skel.find_bone("HandR" if close else "ForeR"))
-	_holo.global_position = hand * (Vector3(-0.045, -0.115, -0.075) if close else Vector3(0.0, -0.31, -0.045)) + Vector3.UP * (-0.012 if close else 0.035)
-	_holo_light.light_color = Ui.TEAL.lerp(Color("cfe4ee"), close * 0.8)
-	_holo.scale = Vector3.ONE * lerpf(1.0, 0.62, close)
+	var hand := _avatar.skel.global_transform * _avatar.skel.get_bone_global_pose(_avatar.skel.find_bone("Wrist.R"))
+	_holo.global_position = hand.origin + Vector3(-0.02, 0.12, 0.06)
+	_holo.scale = Vector3.ONE * 0.8
+	_holo_light.light_energy = 0.4
 	for m in _models:
 		m.rotation.y = sin(_t * 0.4) * 0.6 + (0.8 if m == _models[2] else 0.0)
-	_holo_light.light_energy = (0.45 + 0.12 * sin(_t * 23.0)) * lerpf(1.0, 0.3, close)
 	var drift := Vector3(sin(_t * 0.21) * 0.05, sin(_t * 0.17) * 0.025, 0)
-	_cam.look_at_from_position(Vector3(0.1, 1.42, 4.3).lerp(Vector3(0.36, 1.42, 2.75), _near) + drift, Vector3(0.1, 1.2, 0).lerp(Vector3(0.36, 1.23, 0), _near))
+	_cam.look_at_from_position(Vector3(0.3, 1.45, 3.5) + drift, Vector3(0.3, 1.18, 0))

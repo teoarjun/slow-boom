@@ -36,7 +36,7 @@ func _ready() -> void:
 	add_child(avatar)
 	avatar.setup(AvatarDefs.HEROES[Game.avatar_id])
 	add_child(GroundLight.blob(Vector2(1.1, 1.1)))
-	avatar.attach("Spine", launcher())
+	avatar.attach("Chest", launcher(), "launcher")
 	avatar.play_arms("launcher")
 	_face = yaw
 
@@ -55,7 +55,7 @@ static func launcher() -> Node3D:
 	k.box(Vector3(0, -0.13, -0.25), Vector3(0.035, 0.16, 0.05), Color("14161b"), Vector3(0.15, 0, 0))
 	k.box(Vector3(-0.06, 0.11, -0.14), Vector3(0.04, 0.07, 0.16), Color("14161b"))
 	var n := k.node(true)
-	n.position = Vector3(0.24, 1.53, -0.12)
+	n.position = Vector3(0.31, 1.5, -0.12)
 	return n
 
 
@@ -92,8 +92,6 @@ func _physics_process(delta: float) -> void:
 		avatar.play_legs("run", flat.length() / SPEED)
 	else:
 		avatar.play_legs("idle")
-	if avatar.arms.current_animation == "":
-		avatar.play_arms("launcher")
 
 
 func aim_basis() -> Basis:
@@ -109,7 +107,7 @@ func _fire() -> void:
 	_aim_hold = 0.8
 	_face = yaw
 	avatar.rotation.y = yaw
-	avatar.play_arms("fire", true)
+	avatar.kick()
 	var b := Basis(Vector3.UP, yaw)
 	fired.emit(Transform3D(aim_basis(), global_position + b * Vector3(0.28, 1.5, -0.5)))
 
@@ -119,4 +117,5 @@ func hurt(amount: float) -> void:
 		return
 	hp = maxf(hp - amount, 0.0)
 	_since_hurt = 0.0
+	avatar.flinch()
 	Sfx.play("hurt")

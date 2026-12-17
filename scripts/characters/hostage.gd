@@ -53,5 +53,4 @@ func strike() -> void:
 
 
 func cheer() -> void:
-	avatar.play_arms("hands_up")
-	avatar.play_legs("run", 0.7)
+	avatar.play_arms("wave")

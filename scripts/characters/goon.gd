@@ -41,20 +41,26 @@ func _ready() -> void:
 	avatar.body.visibility_range_end = 90.0
 	_blob = GroundLight.blob(Vector2(1.1, 1.1))
 	add_child(_blob)
-	var k := MeshKit.new()
-	k.gloss().box(Vector3(0, -0.12, 0), Vector3(0.045, 0.52, 0.07), Color("1a1d22"))
-	k.box(Vector3(0, -0.02, 0.06), Vector3(0.035, 0.09, 0.14), Color("101216"))
-	k.box(Vector3(0, -0.2, 0.08), Vector3(0.035, 0.06, 0.16), Color("101216"))
-	k.lit().box(Vector3(0, -0.385, 0), Vector3(0.02, 0.01, 0.02), Color("ff4a38"))
-	var gun := k.node(true)
-	gun.visibility_range_begin = 1.7
-	gun.visibility_range_end = 50.0
-	gun.position = Vector3(0.25, 0.8, -0.02)
-	avatar.attach("ForeR", gun)
+	avatar.attach("Wrist.R", rifle(), "gun")
 	home = global_position
 	_goal = home
 	_shoot = randf_range(1.0, 2.6)
 	_think = randf() * 0.3
+
+
+static func rifle() -> Node3D:
+	var k := MeshKit.new()
+	k.box(Vector3(0, 0, -0.1), Vector3(0.06, 0.1, 0.5), Color("3a3d5c"))
+	k.box(Vector3(0, -0.1, 0.02), Vector3(0.05, 0.16, 0.08), Color("2b2d4a"), Vector3(0.25, 0, 0))
+	k.box(Vector3(0, -0.12, -0.16), Vector3(0.05, 0.18, 0.08), Color("ffb02e"), Vector3(-0.2, 0, 0))
+	k.box(Vector3(0, 0, 0.22), Vector3(0.05, 0.13, 0.18), Color("ffb02e"))
+	k.cyl(Vector3(0, 0.01, -0.43), 0.03, 0.03, 0.18, Color("2b2d4a"), Vector3(PI / 2, 0, 0), 8)
+	var gun := k.node(true)
+	gun.visibility_range_begin = 1.7
+	gun.visibility_range_end = 50.0
+	gun.position = Vector3(0.12, 1.2, -0.28)
+	gun.rotation.y = 0.12
+	return gun
 
 
 func _physics_process(delta: float) -> void:
@@ -65,8 +71,7 @@ func _physics_process(delta: float) -> void:
 	var far := global_position.distance_squared_to(level.camera.global_position) > 60.0 * 60.0
 	if far != _asleep:
 		_asleep = far
-		avatar.legs.active = not far
-		avatar.arms.active = not far
+		avatar.sleep(far)
 	if far and is_on_floor():
 		return
 	_think -= delta
@@ -128,8 +133,7 @@ func die(push: Vector3) -> void:
 	collision_layer = 0
 	velocity = push
 	_blob.visible = false
-	avatar.legs.active = true
-	avatar.arms.active = true
+	avatar.sleep(false)
 	_spin = Vector3(randf_range(-9, 9), randf_range(-5, 5), randf_range(-9, 9))
 	avatar.play_arms("hands_up")
 	avatar.play_legs("run", 1.6)
