@@ -25,18 +25,20 @@ func _ready() -> void:
 	_fuse_shape.radius = 0.8
 	_yaw = global_rotation.y
 	_pitch = global_rotation.x
+	# Fat toy rocket: red nose, white body, yellow band, stubby fins.
 	var k := MeshKit.new()
 	var r := Vector3(PI / 2, 0, 0)
 	var g := k.gloss()
-	g.cyl(Vector3.ZERO, 0.13, 0.13, 0.9, Color("c9ced4"), r, 16)
-	g.cyl(Vector3(0, 0, -0.6), 0.13, 0.03, 0.34, Color("1a1d22"), -r, 16)
-	k.lit().cyl(Vector3(0, 0, -0.38), 0.133, 0.133, 0.025, Color("ff5a3c"), r, 16)
-	k.lit().cyl(Vector3(0, 0, 0.2), 0.133, 0.133, 0.015, Color("62e6e8"), r, 16)
-	k.cyl(Vector3(0, 0, 0.5), 0.12, 0.08, 0.14, Color("1a1d22"), r, 14)
+	g.cyl(Vector3(0, 0, 0.05), 0.2, 0.2, 0.7, Color("ffffff"), r, 14)
+	g.cyl(Vector3(0, 0, -0.38), 0.2, 0.17, 0.16, Color("f0333a"), -r, 14)
+	g.ball(Vector3(0, 0, -0.46), Vector3(0.17, 0.17, 0.3), Color("f0333a"), 14, 8)
+	k.lit().cyl(Vector3(0, 0, -0.2), 0.207, 0.207, 0.08, Color("ffe03a"), r, 14)
+	k.lit().cyl(Vector3(0, 0, 0.24), 0.207, 0.207, 0.05, Color("3fe0ff"), r, 14)
+	k.cyl(Vector3(0, 0, 0.48), 0.19, 0.13, 0.2, Color("3a3d5c"), r, 12)
 	for a in 4:
 		k.xf = Transform3D(Basis.from_euler(Vector3(0, 0, PI / 4 + a * PI / 2)), Vector3.ZERO)
-		k.box(Vector3(0.22, 0, 0.34), Vector3(0.22, 0.02, 0.22), Color("2b3038"))
-		k.box(Vector3(0.18, 0, -0.12), Vector3(0.1, 0.015, 0.12), Color("2b3038"))
+		g.xf = k.xf
+		g.box(Vector3(0.29, 0, 0.3), Vector3(0.24, 0.045, 0.3), Color("f0333a"), Vector3(0, 0.35, 0))
 	k.xf = Transform3D.IDENTITY
 	_body = k.node(true)
 	add_child(_body)
