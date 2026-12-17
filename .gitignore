@@ -1,0 +1,11 @@
+.godot/
+.import/
+build/
+*.tmp
+.DS_Store
+export_credentials.cfg
+/ios/
+/android/
+# Third-party reference screenshots stay on this machine
+/reference/*.png
+/reference/*.jpg
