@@ -13,7 +13,7 @@ const KINDS := {
 }
 
 var kind := "car"
-var paint := Color("e8344e")
+var paint := Color("8f2a24")
 var level: Level
 var lit := false
 var _fuse := 0.0
@@ -31,67 +31,95 @@ func _ready() -> void:
 	cs.shape = b
 	cs.position.y = size.y * 0.5
 	add_child(cs)
-	add_child(_model().node(true))
+	add_child(_model().node())
+	add_child(GroundLight.blob(Vector2(size.x * 1.5, size.z * 1.25)))
 	set_physics_process(false)
 
 
-func _wheels(k: MeshKit, pts: Array, r := 0.34) -> void:
+static func _wheels(k: MeshKit, pts: Array, r := 0.34) -> void:
 	for p in pts:
-		k.cyl(p, r, r, 0.24, Color("2b2238"), Vector3(0, 0, PI / 2), 10)
-		k.cyl(p, r * 0.5, r * 0.5, 0.28, Color("e6e6f0"), Vector3(0, 0, PI / 2), 8)
+		k.cyl(p, r, r, 0.22, Color("121317"), Vector3(0, 0, PI / 2), 14)
+		k.gloss().cyl(p, r * 0.66, r * 0.66, 0.235, Color("6d737c"), Vector3(0, 0, PI / 2), 12)
+		k.cyl(p, r * 0.5, r * 0.5, 0.24, Color("23262c"), Vector3(0, 0, PI / 2), 10)
+
+
+## Low electric coupe: one clean shoulder line, dark glass, light blades front and rear.
+static func coupe(k: MeshKit, col: Color) -> void:
+	var g := k.gloss()
+	var ink := Color("0d1016")
+	g.hull([Vector2(-2.02, 0.3), Vector2(-2.12, 0.46), Vector2(-1.8, 0.64), Vector2(-0.95, 0.8), Vector2(0.4, 0.88), Vector2(1.5, 0.92), Vector2(2.08, 0.84), Vector2(2.1, 0.5), Vector2(1.95, 0.3)], [[0.94, 0.78], [0.92, 0.9], [0.84, 0.97], [0.6, 1.0]], col)
+	k.box(Vector3(0, 0.27, 0), Vector3(1.78, 0.16, 3.9), ink)
+	g.hull([Vector2(-0.95, 0.8), Vector2(-0.1, 1.2), Vector2(0.35, 1.27), Vector2(0.95, 1.2), Vector2(1.75, 0.9), Vector2(0.4, 0.82)], [[0.76, 0.7], [0.66, 0.92], [0.45, 1.0]], ink)
+	g.hull([Vector2(-0.08, 1.22), Vector2(0.35, 1.29), Vector2(0.95, 1.22), Vector2(1.72, 0.93), Vector2(0.9, 1.14), Vector2(0.35, 1.2)], [[0.4, 0.9], [0.3, 1.0]], col)
+	for s in [-1, 1]:
+		g.box(Vector3(0.94 * s, 0.93, -0.5), Vector3(0.16, 0.1, 0.16), ink)
+		k.lit().box(Vector3(0.6 * s, 0.6, -1.9), Vector3(0.42, 0.03, 0.06), Color("d9fbff"), Vector3(0.3, -0.16 * s, 0))
+		k.lit().box(Vector3(0.925 * s, 0.6, 0.55), Vector3(0.012, 0.025, 0.6), Color("62e6e8"), Vector3(0.1, 0, 0))
+		k.box(Vector3(0.55 * s, 0.4, -2.04), Vector3(0.45, 0.14, 0.08), ink)
+	k.lit().box(Vector3(0, 0.74, 2.09), Vector3(1.5, 0.035, 0.04), Color("ff3a2c"))
+	_wheels(k, [Vector3(0.84, 0.35, -1.32), Vector3(-0.84, 0.35, -1.32), Vector3(0.84, 0.35, 1.3), Vector3(-0.84, 0.35, 1.3)], 0.35)
 
 
 func _model() -> MeshKit:
 	var k := MeshKit.new()
-	var ink := Color("2b1b3d")
-	var pane := Color("9fe8ff")
+	k.grime = 0.25
+	var g := k.gloss()
+	var ink := Color("121419")
+	var pane := Color("1a222c")
+	var warm := Color("ffe2b0")
+	var tail := Color("ff3a2c")
 	match kind:
 		"rickshaw":
-			k.box(Vector3(0, 0.6, 0.15), Vector3(1.35, 0.6, 2.0), Color("2fa84f"), Vector3.ZERO, Vector2(0.95, 0.95))
-			k.box(Vector3(0, 0.75, -1.0), Vector3(0.8, 0.7, 0.5), Color("2fa84f"), Vector3.ZERO, Vector2(0.8, 0.6))
-			k.box(Vector3(0, 1.62, 0.2), Vector3(1.45, 0.22, 2.1), Color("ffd23f"), Vector3.ZERO, Vector2(0.8, 0.85))
-			k.box(Vector3(0, 1.2, 1.05), Vector3(1.35, 0.8, 0.12), Color("ffd23f"))
-			k.box(Vector3(0, 1.25, -0.82), Vector3(1.1, 0.55, 0.06), pane, Vector3(-0.2, 0, 0))
+			# Pune auto: black tub, yellow hood
+			g.hull([Vector2(-1.28, 0.42), Vector2(-1.3, 0.7), Vector2(-0.95, 1.0), Vector2(-0.6, 0.62), Vector2(0.3, 0.62), Vector2(1.2, 0.8), Vector2(1.28, 0.4), Vector2(0.9, 0.28), Vector2(-0.7, 0.28)], [[0.68, 0.94], [0.6, 1.0]], Color("17191d"))
+			k.hull([Vector2(-0.98, 1.55), Vector2(-0.75, 1.72), Vector2(0.3, 1.78), Vector2(1.05, 1.68), Vector2(1.22, 1.2), Vector2(1.2, 0.8), Vector2(1.05, 0.8), Vector2(0.95, 1.5), Vector2(0.2, 1.62)], [[0.7, 0.96], [0.6, 1.0]], Color("b98a1e"))
+			g.box(Vector3(0, 1.28, -0.94), Vector3(1.16, 0.52, 0.03), pane, Vector3(-0.18, 0, 0))
 			for s in [-1, 1]:
-				k.box(Vector3(0.62 * s, 1.2, -0.72), Vector3(0.06, 0.8, 0.06), ink)
-			k.box(Vector3(0, 0.95, 0.55), Vector3(1.1, 0.25, 0.5), Color("8a3d1f"))
-			k.ball(Vector3(0, 0.85, -1.28), Vector3(0.13, 0.13, 0.08), Color("fff06a"), 8, 5)
-			_wheels(k, [Vector3(0, 0.3, -1.0), Vector3(0.62, 0.3, 0.75), Vector3(-0.62, 0.3, 0.75)], 0.3)
+				k.box(Vector3(0.62 * s, 1.28, -0.9), Vector3(0.05, 0.66, 0.05), ink, Vector3(-0.18, 0, 0))
+				k.lit().box(Vector3(0.5 * s, 0.6, 1.27), Vector3(0.12, 0.07, 0.03), tail)
+			k.box(Vector3(0, 0.82, 0.62), Vector3(1.1, 0.2, 0.5), Color("3a2a22"))
+			k.box(Vector3(0, 1.08, 0.88), Vector3(1.1, 0.4, 0.1), Color("3a2a22"))
+			k.lit().ball(Vector3(0, 0.78, -1.28), Vector3(0.1, 0.1, 0.05), warm, 10, 5)
+			_wheels(k, [Vector3(0, 0.27, -1.0), Vector3(0.6, 0.27, 0.78), Vector3(-0.6, 0.27, 0.78)], 0.27)
 		"car":
-			k.box(Vector3(0, 0.68, 0), Vector3(1.8, 0.6, 3.9), paint, Vector3.ZERO, Vector2(0.95, 0.96))
-			k.box(Vector3(0, 1.22, 0.15), Vector3(1.6, 0.55, 2.1), pane, Vector3.ZERO, Vector2(0.85, 0.75))
-			k.box(Vector3(0, 1.52, 0.15), Vector3(1.4, 0.08, 1.6), paint)
-			for s in [-1, 1]:
-				k.ball(Vector3(0.62 * s, 0.75, -1.93), Vector3(0.18, 0.15, 0.08), Color("fff06a"), 8, 5)
-				k.box(Vector3(0.65 * s, 0.75, 1.94), Vector3(0.3, 0.15, 0.06), Color("ff3b4e"))
-			k.box(Vector3(0, 0.45, -1.95), Vector3(1.7, 0.18, 0.16), Color("e6e6f0"))
-			_wheels(k, [Vector3(0.85, 0.34, -1.25), Vector3(-0.85, 0.34, -1.25), Vector3(0.85, 0.34, 1.25), Vector3(-0.85, 0.34, 1.25)])
+			coupe(k, paint)
 		"tempo":
-			k.box(Vector3(0, 1.1, -1.7), Vector3(1.9, 1.5, 1.2), paint, Vector3.ZERO, Vector2(0.95, 0.8))
-			k.box(Vector3(0, 1.4, -2.27), Vector3(1.6, 0.6, 0.08), pane, Vector3(-0.15, 0, 0))
-			k.box(Vector3(0, 1.45, 0.75), Vector3(2.05, 1.9, 3.2), Color("ffb01f"))
-			k.box(Vector3(0, 1.6, 0.75), Vector3(2.1, 0.4, 3.22), Color("ff4f87"))
+			g.hull([Vector2(-2.35, 0.45), Vector2(-2.38, 1.1), Vector2(-2.1, 1.95), Vector2(-1.0, 2.0), Vector2(-1.0, 0.45)], [[0.98, 0.94], [0.88, 1.0]], paint)
+			g.box(Vector3(0, 1.5, -2.26), Vector3(1.62, 0.62, 0.06), pane, Vector3(-0.3, 0, 0))
+			k.box(Vector3(0, 1.5, 0.75), Vector3(2.05, 1.9, 3.3), Color("6f6a5c"))
+			for i in 7:
+				for s in [-1, 1]:
+					k.box(Vector3(1.035 * s, 1.5, -0.7 + i * 0.48), Vector3(0.05, 1.86, 0.07), Color("5a564b"))
 			k.box(Vector3(0, 0.45, 0.2), Vector3(1.7, 0.2, 4.4), ink)
+			for s in [-1, 1]:
+				k.lit().box(Vector3(0.7 * s, 0.8, -2.39), Vector3(0.28, 0.12, 0.04), warm)
+				k.lit().box(Vector3(0.85 * s, 0.75, 2.42), Vector3(0.12, 0.2, 0.03), tail)
 			_wheels(k, [Vector3(0.85, 0.38, -1.5), Vector3(-0.85, 0.38, -1.5), Vector3(0.85, 0.38, 1.5), Vector3(-0.85, 0.38, 1.5)], 0.38)
 		"gas":
 			for p in [Vector3(-0.3, 0, -0.25), Vector3(0.32, 0, -0.2), Vector3(0, 0, 0.33)]:
-				k.cyl(p + Vector3(0, 0.48, 0), 0.26, 0.26, 0.75, Color("ff3b4e"), Vector3.ZERO, 10)
-				k.ball(p + Vector3(0, 0.85, 0), Vector3(0.26, 0.14, 0.26), Color("ff3b4e"), 10, 6)
-				k.cyl(p + Vector3(0, 1.02, 0), 0.1, 0.1, 0.12, ink, Vector3.ZERO, 8)
-				k.cyl(p + Vector3(0, 0.5, 0), 0.27, 0.27, 0.12, Color.WHITE, Vector3.ZERO, 10)
+				g.loft([[p + Vector3(0, 0.06, 0), 0.2, 0.2], [p + Vector3(0, 0.14, 0), 0.25, 0.25], [p + Vector3(0, 0.72, 0), 0.25, 0.25], [p + Vector3(0, 0.86, 0), 0.16, 0.16], [p + Vector3(0, 0.92, 0), 0.07, 0.07]], Color("a8241c"), 14)
+				k.cyl(p + Vector3(0, 0.03, 0), 0.2, 0.2, 0.06, ink, Vector3.ZERO, 12)
+				k.cyl(p + Vector3(0, 0.98, 0), 0.04, 0.05, 0.12, Color("8d939b"), Vector3.ZERO, 8)
+				k.cyl(p + Vector3(0, 1.04, 0), 0.14, 0.14, 0.03, Color("7a1a14"), Vector3.ZERO, 12)
+				k.lit().cyl(p + Vector3(0, 0.45, 0), 0.253, 0.253, 0.035, Color("ff8a3c"), Vector3.ZERO, 14)
 		"tanker":
-			k.box(Vector3(0, 1.2, -2.7), Vector3(2.2, 1.8, 1.4), paint, Vector3.ZERO, Vector2(0.95, 0.85))
-			k.box(Vector3(0, 1.55, -3.35), Vector3(1.8, 0.7, 0.08), pane)
-			k.cyl(Vector3(0, 1.75, 0.8), 1.1, 1.1, 5.0, Color("f4f7ff"), Vector3(PI / 2, 0, 0), 14)
-			k.cyl(Vector3(0, 1.75, 0.8), 1.13, 1.13, 0.7, Color("ff3b4e"), Vector3(PI / 2, 0, 0), 14)
+			g.hull([Vector2(-3.4, 0.5), Vector2(-3.45, 1.3), Vector2(-3.2, 2.15), Vector2(-2.0, 2.2), Vector2(-2.0, 0.5)], [[1.1, 0.94], [1.0, 1.0]], paint)
+			g.box(Vector3(0, 1.65, -3.34), Vector3(1.85, 0.66, 0.06), pane, Vector3(-0.28, 0, 0))
+			g.cyl(Vector3(0, 1.75, 0.8), 1.08, 1.08, 5.0, Color("b9bec5"), Vector3(PI / 2, 0, 0), 20)
+			for z in [-1.4, 0.8, 3.0]:
+				k.cyl(Vector3(0, 1.75, z), 1.11, 1.11, 0.1, Color("6d737c"), Vector3(PI / 2, 0, 0), 20)
+			k.lit().cyl(Vector3(0, 1.75, -0.3), 1.1, 1.1, 0.07, Color("ff8a3c"), Vector3(PI / 2, 0, 0), 20)
 			k.box(Vector3(0, 0.6, 0.3), Vector3(1.8, 0.25, 6.4), ink)
+			for s in [-1, 1]:
+				k.lit().box(Vector3(0.8 * s, 0.85, -3.47), Vector3(0.3, 0.12, 0.04), warm)
 			_wheels(k, [Vector3(1, 0.42, -2.5), Vector3(-1, 0.42, -2.5), Vector3(1, 0.42, 1.4), Vector3(-1, 0.42, 1.4), Vector3(1, 0.42, 2.5), Vector3(-1, 0.42, 2.5)], 0.42)
 		"cart":
-			k.box(Vector3(0, 0.6, 0), Vector3(1.3, 0.12, 2.1), Color("2fb8ff"))
-			k.box(Vector3(-0.2, 0.9, -0.4), Vector3(0.7, 0.45, 0.9), Color("ff4f87"))
-			k.box(Vector3(0.2, 0.85, 0.5), Vector3(0.6, 0.4, 0.7), Color("ffd23f"))
-			k.box(Vector3(0.1, 1.2, 0.3), Vector3(0.6, 0.25, 0.8), Color("8a3fd1"), Vector3(0, 0.4, 0))
-			_wheels(k, [Vector3(0.55, 0.25, -0.8), Vector3(-0.55, 0.25, -0.8), Vector3(0.55, 0.25, 0.8), Vector3(-0.55, 0.25, 0.8)], 0.25)
+			k.box(Vector3(0, 0.5, 0), Vector3(1.3, 0.1, 2.1), Color("555b64"))
+			k.box(Vector3(0, 0.85, 1.02), Vector3(1.3, 0.7, 0.05), Color("555b64"))
+			k.lit().box(Vector3(0, 0.5, -1.06), Vector3(1.1, 0.04, 0.02), Color("ffa64d"))
+			for c in [[Vector3(-0.25, 0.82, -0.45), Vector3(0.62, 0.52, 0.8), "3a4452"], [Vector3(0.32, 0.76, -0.3), Vector3(0.44, 0.4, 0.95), "6b4a33"], [Vector3(-0.1, 0.8, 0.5), Vector3(0.9, 0.48, 0.6), "2b2e35"], [Vector3(0.05, 1.18, 0.0), Vector3(0.6, 0.22, 0.85), "7a2c2a"]]:
+				g.box(c[0], c[1], Color(c[2]), Vector3(0, 0.1, 0), Vector2(0.95, 0.97))
+			_wheels(k, [Vector3(0.55, 0.22, -0.8), Vector3(-0.55, 0.22, -0.8), Vector3(0.55, 0.22, 0.8), Vector3(-0.55, 0.22, 0.8)], 0.22)
 	return k
 
 
@@ -120,12 +148,12 @@ func _physics_process(delta: float) -> void:
 	# Panels, wheels and the cabin fly off as separate pieces.
 	for i in 9:
 		var s := Vector3(randf_range(0.3, 0.6) * size.x, randf_range(0.12, 0.5), randf_range(0.2, 0.35) * size.z)
-		var col: Color = [paint, paint.lightened(0.2), Color("2b2238"), Color("ffd23f")][i % 4]
+		var col: Color = [paint, paint.lightened(0.2), Color("17191d"), Color("5a5f68")][i % 4]
 		var xf := Transform3D(global_basis * Basis.from_euler(Vector3(randf(), randf(), randf())), c + Vector3(randf_range(-0.5, 0.5) * size.x, randf_range(-0.2, 0.5), randf_range(-0.5, 0.5) * size.z))
-		Debris.spawn(level, MeshKit.new().box(Vector3.ZERO, s, col).mesh(true), s, xf, _push * 4.0 + Vector3(randf_range(-5, 5), randf_range(6, 13), randf_range(-5, 5)))
+		Debris.spawn(level, MeshKit.new().box(Vector3.ZERO, s, col).mesh(), s, xf, _push * 4.0 + Vector3(randf_range(-5, 5), randf_range(6, 13), randf_range(-5, 5)))
 	for i in 3:
 		var w := MeshKit.new()
 		_wheels(w, [Vector3.ZERO])
-		Debris.spawn(level, w.mesh(true), Vector3(0.3, 0.6, 0.6), Transform3D(global_basis, c), Vector3(randf_range(-7, 7), randf_range(5, 11), randf_range(-7, 7)))
+		Debris.spawn(level, w.mesh(), Vector3(0.3, 0.6, 0.6), Transform3D(global_basis, c), Vector3(randf_range(-7, 7), randf_range(5, 11), randf_range(-7, 7)))
 	level.blast(c, KINDS[kind].radius)
 	queue_free()

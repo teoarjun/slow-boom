@@ -1,24 +1,26 @@
 class_name AvatarDefs
 ## Every character is data on the same skeleton. Add a dictionary here = a new avatar.
-## Keys: skin, shirt, pants, shoes, hat, hat_col, hair, plus optional
-## jacket, belly (width multiplier), moustache, glasses, scarf, mask, robot.
+## Keys: skin, shirt, pants, shoes, hair, hat (short, cap, hood, long, ponytail, turban, bald),
+## hat_col, plus optional jacket, vest, belly (width multiplier), beard, moustache, glasses,
+## scarf, mask, gloves, bare (no sleeves), robot, and the glowing trim / visor colours.
 
 const HEROES: Array[Dictionary] = [
-	{"name": "मीरा", "skin": "d9a074", "shirt": "26222e", "jacket": "f0e9dc", "pants": "26222e", "shoes": "5a4636", "hat": "long", "hat_col": "000000", "hair": "a8683a"},
-	{"name": "वीर", "skin": "c98a5b", "shirt": "ff7a1f", "pants": "4a4f3a", "shoes": "3a2a20", "hat": "helmet", "hat_col": "3d6ea8", "hair": "2a1a14", "scarf": "ffe14a"},
-	{"name": "तारा", "skin": "b87548", "shirt": "ff4f87", "pants": "5b2fa0", "shoes": "ffffff", "hat": "ponytail", "hat_col": "ffd23f", "hair": "24140f", "scarf": "29c4d9"},
-	{"name": "गोलू", "skin": "d89a68", "shirt": "ffb01f", "pants": "8a3d1f", "shoes": "402a1c", "hat": "turban", "hat_col": "e8344e", "hair": "2a1a14", "moustache": true, "belly": 1.35},
-	{"name": "रोबो-7", "skin": "bfd4e0", "shirt": "2fb8ff", "pants": "5a6b7a", "shoes": "ff7a1f", "hat": "antenna", "hat_col": "ff3b4e", "hair": "bfd4e0", "robot": true},
+	{"name": "मीरा", "model": true, "hold": "hold_look", "role": "फ़ील्ड एजेंट", "skin": "bf8d6b", "shirt": "17181d", "jacket": "b8b1a3", "pants": "1b1d24", "shoes": "14151a", "hat": "long", "hat_col": "000000", "hair": "8a6238", "trim": "62e6e8"},
+	{"name": "वीर", "role": "विस्फोटक विशेषज्ञ", "skin": "a8744e", "shirt": "3a3d42", "jacket": "2d323b", "pants": "23262c", "shoes": "171310", "hat": "short", "hat_col": "000000", "hair": "17110e", "beard": true, "trim": "ffa64d"},
+	{"name": "तारा", "role": "ड्रोन पायलट", "skin": "9c6a48", "shirt": "1a1b20", "jacket": "5a1f2a", "pants": "202228", "shoes": "14151a", "hat": "ponytail", "hat_col": "8c8f96", "hair": "15100e", "trim": "ff7a6b"},
+	{"name": "गोलू", "role": "मैदान का पुराना खिलाड़ी", "skin": "ac7a54", "shirt": "2a2c2e", "jacket": "4a4a38", "pants": "2a2620", "shoes": "1c1612", "hat": "turban", "hat_col": "8a3418", "hair": "1b1512", "beard": true, "moustache": true, "belly": 1.2, "trim": "ffc46b"},
+	{"name": "रोबो-7", "role": "प्रोटोटाइप", "skin": "aeb6bf", "shirt": "8a929c", "pants": "2b3038", "shoes": "1a1d22", "hat": "bald", "hat_col": "000000", "hair": "000000", "gloves": "2b3038", "robot": true, "trim": "62e6e8"},
 ]
 
+## Goons carry a red visor so they read at a distance in the dark.
 const GOONS: Array[Dictionary] = [
-	{"name": "गुंडा", "skin": "c08a5c", "shirt": "8a3fd1", "pants": "2d2440", "shoes": "1a1420", "hat": "cap", "hat_col": "3a1d5c", "hair": "1a1420", "mask": "1f1830"},
-	{"name": "पहलवान", "skin": "a86c42", "shirt": "d1344a", "pants": "2d2440", "shoes": "1a1420", "hat": "bald", "hat_col": "000000", "hair": "1a1420", "moustache": true, "belly": 1.45},
-	{"name": "चश्मा", "skin": "d09a6c", "shirt": "413a5e", "pants": "6b2f8f", "shoes": "1a1420", "hat": "spikes", "hat_col": "7dff3f", "hair": "1a1420", "glasses": true},
+	{"name": "गुंडा", "skin": "a8744e", "shirt": "30323a", "pants": "24262d", "shoes": "121317", "hat": "hood", "hat_col": "30323a", "hair": "14100e", "mask": "16171b", "visor": "ff4a38", "gloves": "16171b", "vest": true},
+	{"name": "पहलवान", "skin": "8e5f3f", "shirt": "4a2426", "pants": "26272e", "shoes": "121317", "hat": "bald", "hat_col": "000000", "hair": "14100e", "beard": true, "visor": "ff4a38", "belly": 1.22, "vest": true, "bare": true},
+	{"name": "चश्मा", "skin": "b07e5a", "shirt": "3d4034", "pants": "2a2b2c", "shoes": "121317", "hat": "cap", "hat_col": "1e2024", "hair": "14100e", "mask": "16171b", "visor": "ff4a38", "gloves": "16171b", "vest": true},
 ]
 
 const HOSTAGES: Array[Dictionary] = [
-	{"name": "यात्री", "skin": "c98a5b", "shirt": "ffffff", "pants": "4a90d9", "shoes": "5a3a20", "hat": "ponytail", "hat_col": "ff9a1f", "hair": "2a1a14"},
-	{"name": "पायलट", "skin": "b87548", "shirt": "f4f7ff", "pants": "1d2c50", "shoes": "1a1420", "hat": "cap", "hat_col": "1d2c50", "hair": "2a1a14"},
-	{"name": "चाचा", "skin": "d89a68", "shirt": "ffe28a", "pants": "f7f2e6", "shoes": "5a3a20", "hat": "bald", "hat_col": "000000", "hair": "e8e8e8", "moustache": true, "glasses": true, "belly": 1.2},
+	{"name": "यात्री", "skin": "b98560", "shirt": "d8d2c4", "pants": "4a6076", "shoes": "3a2c22", "hat": "ponytail", "hat_col": "8c8f96", "hair": "1a1310"},
+	{"name": "पायलट", "skin": "a06e4a", "shirt": "e4e6ea", "pants": "1c2436", "shoes": "14151a", "hat": "cap", "hat_col": "1c2436", "hair": "1a1310"},
+	{"name": "चाचा", "skin": "b98a66", "shirt": "cdbb93", "pants": "cfc9bb", "shoes": "3a2c22", "hat": "bald", "hat_col": "000000", "hair": "b9b9b9", "moustache": true, "glasses": true, "belly": 1.15},
 ]

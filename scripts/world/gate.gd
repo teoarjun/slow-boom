@@ -14,35 +14,12 @@ var _glow: MeshInstance3D
 func _ready() -> void:
 	collision_layer = Game.LAYER_WORLD
 	collision_mask = 0
-	var k := MeshKit.new()
-	var stone := Color("c98f6b")
+	add_child(stonework().node())
 	for s in [-1, 1]:
-		k.cyl(Vector3(5.5 * s, 4.0, 0), 2.6, 2.2, 8.0, stone, Vector3.ZERO, 12)
-		k.cyl(Vector3(5.5 * s, 8.2, 0), 2.5, 2.5, 0.6, stone.lightened(0.15), Vector3.ZERO, 12)
-		for a in 6:
-			var d := Vector3(cos(a * TAU / 6), 0, sin(a * TAU / 6)) * 2.1
-			k.box(Vector3(5.5 * s, 8.8, 0) + d, Vector3(0.7, 0.8, 0.7), stone.lightened(0.15))
 		_box(Vector3(5.5 * s, 4, 0), Vector3(4.6, 8, 4.6))
-		k.box(Vector3(10.5 * s, 3, 0), Vector3(6, 6, 1.4), stone.darkened(0.08))
 		_box(Vector3(10.5 * s, 3, 0), Vector3(6, 6, 1.4))
-	k.box(Vector3(0, 6.6, 0), Vector3(7, 2.2, 2.4), stone)
 	_box(Vector3(0, 6.6, 0), Vector3(7, 2.2, 2.4))
-	k.box(Vector3(0, 7.95, -0.4), Vector3(7.6, 0.25, 3.2), Color("8a4b2a"))
-	for t in 6:
-		k.cyl(Vector3(-3.2 + t * 1.28, 9.0, 0.9), 0.1, 0.1, 1.9, Color("fff3d6"), Vector3.ZERO, 6)
-	k.roof(Vector3(0, 10.4, -0.4), Vector3(8.2, 1.1, 3.8), Color("c9503a"))
-	k.cyl(Vector3(0, 12.0, -0.4), 0.06, 0.06, 2.6, Color("3a3350"), Vector3.ZERO, 6)
-	k.box(Vector3(0.75, 12.8, -0.4), Vector3(1.4, 0.8, 0.05), Color("ff8a1f"), Vector3.ZERO, Vector2(0.9, 1))
-	for t in 7:
-		k.box(Vector3(-3 + t, 5.3, 1.25), Vector3(0.9, 0.5, 0.08), [Color("ff9a1f"), Color("ff4f87"), Color("2fb8ff")][t % 3], Vector3(0, 0, PI / 4))
-	add_child(k.node(true))
-	var d := MeshKit.new()
-	for s in [-1, 1]:
-		d.box(Vector3(1.6 * s, 2.7, 0), Vector3(3.1, 5.4, 0.5), Color("8a4b2a"))
-		for y in 4:
-			for x in 3:
-				d.cyl(Vector3(1.6 * s + (x - 1) * 0.9, 0.9 + y * 1.25, 0.3), 0.16, 0.02, 0.3, Color("ffd23f"), Vector3(PI / 2, 0, 0), 6)
-	_door = d.node(true)
+	_door = doors().node()
 	add_child(_door)
 	_door_shape = _box(Vector3(0, 2.7, 0), Vector3(6.4, 5.4, 0.6))
 	_glow = MeshInstance3D.new()
@@ -50,9 +27,67 @@ func _ready() -> void:
 	q.size = Vector3(6.2, 5.4, 0.1)
 	_glow.mesh = q
 	_glow.position = Vector3(0, 2.7, -0.4)
-	_glow.material_override = MeshKit.glow(Color("6dff8f"), 0.35)
+	_glow.material_override = MeshKit.glow(Color("62e6e8"), 0.16)
 	_glow.visible = false
 	add_child(_glow)
+
+
+## Shaniwar Wada's Delhi gate: bastions, pointed arch, timber gallery and flag.
+## Static so the menu hologram can reuse it.
+static func stonework() -> MeshKit:
+	var k := MeshKit.new()
+	k.grime = 0.35
+	var stone := Color("5d5146")
+	var hi := Color("7d6c5a")
+	var timber := Color("402a1c")
+	for s in [-1, 1]:
+		k.cyl(Vector3(5.5 * s, 3.9, 0), 2.75, 2.25, 7.8, stone, Vector3.ZERO, 18)
+		for y in [1.0, 3.6, 6.4]:
+			var r := lerpf(2.75, 2.25, y / 7.8) + 0.07
+			k.cyl(Vector3(5.5 * s, y, 0), r, r, 0.16, hi, Vector3.ZERO, 18)
+		k.cyl(Vector3(5.5 * s, 7.9, 0), 2.35, 2.6, 0.5, hi, Vector3.ZERO, 18)
+		for a in 12:  # leaf-shaped merlons
+			var t := a * TAU / 12
+			k.box(Vector3(5.5 * s + cos(t) * 2.38, 8.55, sin(t) * 2.38), Vector3(0.3, 0.85, 0.82), stone.lightened(0.05), Vector3(0, -t, 0), Vector2(0.8, 0.45))
+		k.box(Vector3(10.5 * s, 3, 0), Vector3(6, 6, 1.4), stone.darkened(0.12))
+		for a in 5:
+			k.box(Vector3((8.4 + a * 1.1) * s, 6.35, 0), Vector3(0.75, 0.75, 1.2), stone, Vector3.ZERO, Vector2(0.45, 0.8))
+		k.lit().box(Vector3(3.35 * s, 3.3, 1.5), Vector3(0.14, 0.34, 0.14), Color("ffb765"))
+		k.box(Vector3(3.35 * s, 3.55, 1.42), Vector3(0.22, 0.08, 0.3), Color("14161b"))
+		# Spandrels turn the square opening into a pointed arch
+		for t in 5:
+			k.box(Vector3((3.0 - t * 0.6) * s, 5.25 + t * 0.13, 0.5), Vector3(0.62, 1.0 - t * 0.2, 1.5), hi if t % 2 else stone)
+	k.box(Vector3(0, 6.6, 0), Vector3(7, 2.2, 2.4), stone)
+	k.box(Vector3(0, 5.75, 1.25), Vector3(7.0, 0.18, 0.2), hi)
+	# Timber gallery
+	k.box(Vector3(0, 7.85, -0.1), Vector3(8.0, 0.22, 3.4), timber)
+	k.lit().box(Vector3(0, 8.9, -0.6), Vector3(6.6, 1.5, 0.1), Color("d98a48"))
+	for t in 8:
+		var x := -3.6 + t * 1.029
+		k.cyl(Vector3(x, 8.9, 1.2), 0.08, 0.07, 1.9, timber, Vector3.ZERO, 8)
+		k.box(Vector3(x, 9.72, 1.2), Vector3(0.5, 0.14, 0.2), timber)
+		if t < 7:
+			k.box(Vector3(x + 0.51, 8.35, 1.25), Vector3(0.95, 0.05, 0.05), timber)
+			for q in 4:
+				k.box(Vector3(x + 0.15 + q * 0.25, 8.15, 1.25), Vector3(0.035, 0.4, 0.035), timber)
+	k.box(Vector3(0, 9.9, -0.1), Vector3(8.4, 0.16, 3.7), timber)
+	k.roof(Vector3(0, 10.4, -0.1), Vector3(8.8, 0.9, 4.1), Color("5c2e20"))
+	k.cyl(Vector3(0, 12.4, -0.1), 0.05, 0.04, 3.4, Color("1b1e24"), Vector3.ZERO, 6)
+	k.box(Vector3(0.72, 13.6, -0.1), Vector3(1.4, 0.8, 0.03), Color("c8641e"), Vector3(0, 0.15, 0), Vector2(0.96, 1))
+	return k
+
+
+static func doors() -> MeshKit:
+	var d := MeshKit.new()
+	d.grime = 0.3
+	for s in [-1, 1]:
+		d.box(Vector3(1.6 * s, 2.7, 0), Vector3(3.12, 5.4, 0.4), Color("3a2518"))
+		for y in 3:
+			d.box(Vector3(1.6 * s, 0.9 + y * 1.8, 0.22), Vector3(3.1, 0.2, 0.08), Color("24262b"))
+		for y in 6:
+			for x in 5:  # iron spikes against elephants
+				d.cyl(Vector3(1.6 * s + (x - 2) * 0.56, 0.5 + y * 0.88, 0.3), 0.06, 0.005, 0.28, Color("5a5f68"), Vector3(PI / 2, 0, 0), 6)
+	return d
 
 
 func _box(pos: Vector3, size: Vector3) -> CollisionShape3D:
@@ -71,7 +106,7 @@ func open() -> void:
 	is_open = true
 	_glow.visible = true
 	_door_shape.set_deferred("disabled", true)
-	create_tween().tween_property(_door, "position:y", 5.2, 1.4).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	create_tween().tween_property(_door, "position:y", 5.2, 1.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
 
 func _physics_process(_delta: float) -> void:

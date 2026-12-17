@@ -29,14 +29,14 @@ func _ready() -> void:
 	# Blue ring = "careful here".
 	var ring := MeshInstance3D.new()
 	var t := TorusMesh.new()
-	t.inner_radius = 0.55
+	t.inner_radius = 0.64
 	t.outer_radius = 0.7
 	t.rings = 20
 	t.ring_segments = 5
 	ring.mesh = t
 	ring.scale.y = 0.3
 	ring.position.y = 0.05
-	ring.material_override = MeshKit.glow(Color("29c4ff"))
+	ring.material_override = MeshKit.glow(Color("4fb8ff"))
 	add_child(ring)
 
 

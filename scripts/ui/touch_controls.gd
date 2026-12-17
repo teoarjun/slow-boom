@@ -76,14 +76,28 @@ func _process(_d: float) -> void:
 
 
 func _draw_all() -> void:
-	var f := Ui.font(700)
-	var names := {"fire": "फ़ायर", "boost": "तेज़", "jump": "कूदो"}
 	for b in _buttons():
 		var p: Vector2 = _buttons()[b][0]
 		var r: float = _buttons()[b][1]
-		_c.draw_circle(p, r, Color(Ui.INK, 0.6))
-		_c.draw_circle(p, r - 6, Color(Color("e8344e") if b == "fire" else Color("2fb8ff"), 0.65))
-		_c.draw_string(f, p + Vector2(-r, 9), names[b], HORIZONTAL_ALIGNMENT_CENTER, r * 2, 26)
+		var on: bool = b in _held.values()
+		var col := Ui.AMBER if b == "fire" else Ui.IVORY
+		_c.draw_circle(p, r, Color(Ui.INK, 0.45))
+		_c.draw_circle(p, r, Color(col, 0.28 if on else 0.06))
+		_c.draw_arc(p, r - 1, 0, TAU, 56, Color(col, 0.9), 1.8, true)
+		match b:
+			"fire":
+				_c.draw_arc(p, 20, 0, TAU, 36, col, 2.0, true)
+				_c.draw_circle(p, 3, col)
+				for a in 4:
+					var d := Vector2.from_angle(a * PI / 2)
+					_c.draw_line(p + d * 13, p + d * 29, col, 2.0, true)
+			"boost":
+				for x in [-8, 4]:
+					_c.draw_polyline(PackedVector2Array([p + Vector2(x - 4, -11), p + Vector2(x + 7, 0), p + Vector2(x - 4, 11)]), col, 2.4, true)
+			"jump":
+				_c.draw_polyline(PackedVector2Array([p + Vector2(-11, 0), p + Vector2(0, -12), p + Vector2(11, 0)]), col, 2.4, true)
+				_c.draw_line(p + Vector2(0, -11), p + Vector2(0, 14), col, 2.4, true)
 	if _stick >= 0:
-		_c.draw_circle(_stick_at, 80, Color(1, 1, 1, 0.2))
-		_c.draw_circle(_stick_at + (_stick_now - _stick_at).limit_length(80), 34, Color(1, 1, 1, 0.6))
+		_c.draw_circle(_stick_at, 80, Color(Ui.INK, 0.3))
+		_c.draw_arc(_stick_at, 80, 0, TAU, 56, Color(Ui.IVORY, 0.5), 1.6, true)
+		_c.draw_circle(_stick_at + (_stick_now - _stick_at).limit_length(80), 30, Color(Ui.IVORY, 0.75))

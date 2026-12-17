@@ -1,7 +1,7 @@
 class_name Goon
 extends CharacterBody3D
-## Patrols, shoots slow paint-ball style shots, and panics when a missile is in the air.
-## No blood: a beaten goon tumbles through the air and pops into stars.
+## Patrols, shoots slow tracer shots, and panics when a missile is in the air.
+## No blood: a beaten goon is thrown clear and dissolves.
 
 signal down(goon: Goon)
 
@@ -20,6 +20,7 @@ var _think := 0.0
 var _spin := Vector3.ZERO
 var _dead_t := 0.0
 var _asleep := false
+var _blob: Node3D
 
 
 func _ready() -> void:
@@ -36,8 +37,19 @@ func _ready() -> void:
 	avatar = Avatar.new()
 	add_child(avatar)
 	avatar.setup(AvatarDefs.GOONS[randi() % AvatarDefs.GOONS.size()])
-	var gun := MeshKit.new().box(Vector3.ZERO, Vector3(0.07, 0.3, 0.1), Color("2b1b3d")).box(Vector3(0, -0.12, -0.05), Vector3(0.1, 0.14, 0.16), Color("7dff3f")).node(true)
-	gun.position = Vector3(0.34, 0.73, 0)
+	avatar.body.visibility_range_begin = 1.7  # never fill the screen when one walks into the camera
+	avatar.body.visibility_range_end = 90.0
+	_blob = GroundLight.blob(Vector2(1.1, 1.1))
+	add_child(_blob)
+	var k := MeshKit.new()
+	k.gloss().box(Vector3(0, -0.12, 0), Vector3(0.045, 0.52, 0.07), Color("1a1d22"))
+	k.box(Vector3(0, -0.02, 0.06), Vector3(0.035, 0.09, 0.14), Color("101216"))
+	k.box(Vector3(0, -0.2, 0.08), Vector3(0.035, 0.06, 0.16), Color("101216"))
+	k.lit().box(Vector3(0, -0.385, 0), Vector3(0.02, 0.01, 0.02), Color("ff4a38"))
+	var gun := k.node()
+	gun.visibility_range_begin = 1.7
+	gun.visibility_range_end = 50.0
+	gun.position = Vector3(0.25, 0.8, -0.02)
 	avatar.attach("ForeR", gun)
 	home = global_position
 	_goal = home
@@ -115,6 +127,7 @@ func die(push: Vector3) -> void:
 	alive = false
 	collision_layer = 0
 	velocity = push
+	_blob.visible = false
 	avatar.legs.active = true
 	avatar.arms.active = true
 	_spin = Vector3(randf_range(-9, 9), randf_range(-5, 5), randf_range(-9, 9))

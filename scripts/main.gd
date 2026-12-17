@@ -68,15 +68,19 @@ func show_intro() -> void:
 	level.camera.set_mode(GameCamera.Mode.CINE, false)
 	_card = CanvasLayer.new()
 	add_child(_card)
-	var bar := ColorRect.new()
-	bar.color = Color(0.1, 0.05, 0.16, 0.8)
-	bar.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bar.anchor_top = 0.8
-	_card.add_child(bar)
-	_caption = Ui.label("", 40)
-	_caption.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_caption.anchor_top = 0.8
+	for top in [true, false]:
+		var bar := ColorRect.new()
+		bar.color = Ui.INK
+		Ui.full(bar)
+		bar.anchor_top = 0.0 if top else 0.86
+		bar.anchor_bottom = 0.11 if top else 1.0
+		_card.add_child(bar)
+	_card.add_child(Ui.vignette(0.6))
+	_caption = Ui.label("", 32, Ui.IVORY, 600, HORIZONTAL_ALIGNMENT_CENTER)
+	Ui.full(_caption)
+	_caption.anchor_top = 0.86
 	_card.add_child(_caption)
+	_card.add_child(Ui.place(Ui.label("कोई भी बटन: आगे बढ़ो", 18, Ui.DIM, 500, HORIZONTAL_ALIGNMENT_RIGHT), Vector2(1, 0), Vector2(-364, 26), Vector2(300, 28)))
 	_intro_t = 0.0
 
 
@@ -113,36 +117,64 @@ func _on_finished(r: Dictionary) -> void:
 	_card = CanvasLayer.new()
 	_card.layer = 10
 	add_child(_card)
-	var centre := CenterContainer.new()
-	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_card.add_child(centre)
-	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", Ui.panel(Color("ffb833") if r.won else Color("8a3fd1"), 34, 8))
-	centre.add_child(box)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
-	v.custom_minimum_size.x = 620
-	box.add_child(v)
+	var root := Ui.full(Control.new())
+	_card.add_child(root)
+	var dim := ColorRect.new()
+	dim.color = Color(Ui.INK, 0.5)
+	root.add_child(Ui.full(dim))
+	var side := Ui.shade(Vector2(0, 0.5), Vector2(1, 0.5), 0.96)
+	side.anchor_right = 0.85
+	root.add_child(side)
+	var tint := Ui.TEAL if r.won else Ui.RED
 	var last: bool = r.level == LevelData.COUNT - 1
-	v.add_child(Ui.label("जीत गए!" if r.won and last else "शाबाश!" if r.won else "फिर कोशिश करो", 64, Color("fff06a"), 800))
-	v.add_child(Ui.label(r.text, 28))
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 8)
+	Ui.full(v)
+	v.offset_left = Ui.MARGIN
+	root.add_child(v)
+	v.add_child(Ui.label("%02d   %s" % [r.level + 1, level.title], 22, tint))
+	v.add_child(Ui.label("शहर सुरक्षित है" if r.won and last else "मिशन पूरा" if r.won else "मिशन नाकाम", 84, Ui.IVORY, 700))
+	v.add_child(Ui.rule(56, tint))
+	v.add_child(Ui.label(r.text, 26, Ui.DIM, 500))
 	if r.won:
-		v.add_child(Ui.stars(r.stars, 44.0))
-	v.add_child(Ui.label("गुंडे %d/%d    मिसाइलें %d    सबसे बड़ा धमाका: %d" % [r.kills, r.total, r.shots, r.best], 24))
+		v.add_child(_gap(6))
+		v.add_child(Ui.stars(r.stars, 22.0))
+	v.add_child(_gap(14))
+	var stats := HBoxContainer.new()
+	stats.add_theme_constant_override("separation", 52)
+	v.add_child(stats)
+	var t := ceili(r.time)
+	for e in [["गुंडे", "%d/%d" % [r.kills, r.total]], ["मिसाइलें", str(r.shots)], ["सबसे बड़ा धमाका", str(r.best)], ["बचा समय", "%d:%02d" % [t / 60, t % 60]]]:
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", -4)
+		col.add_child(Ui.label(e[1], 42, Ui.IVORY))
+		col.add_child(Ui.label(e[0], 19, Ui.DIM, 500))
+		stats.add_child(col)
+	v.add_child(_gap(22))
 	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 18)
+	row.add_theme_constant_override("separation", 14)
 	v.add_child(row)
-	var again := Ui.button("फिर से", Color("2fb8ff"))
+	var first: Button
+	if r.won and not last:
+		first = Ui.button("अगला मिशन", true)
+		first.pressed.connect(func(): play(r.level + 1))
+		row.add_child(first)
+	var again := Ui.button("फिर से खेलो", first == null)
 	again.pressed.connect(func(): play(r.level))
 	row.add_child(again)
-	if r.won and not last:
-		var next := Ui.button("आगे बढ़ो", Color("2fa84f"))
-		next.pressed.connect(func(): play(r.level + 1))
-		row.add_child(next)
-	var home := Ui.button("मेन्यू", Color("e8344e"))
+	var home := Ui.button("मेन्यू")
 	home.pressed.connect(show_menu)
 	row.add_child(home)
+	(first if first else again).grab_focus()
+	root.modulate.a = 0.0
+	root.create_tween().set_ignore_time_scale().tween_property(root, "modulate:a", 1.0, 0.35)
+
+
+func _gap(h: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size.y = h
+	return c
 
 
 func _process(_delta: float) -> void:

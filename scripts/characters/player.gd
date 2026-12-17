@@ -35,6 +35,7 @@ func _ready() -> void:
 	avatar = Avatar.new()
 	add_child(avatar)
 	avatar.setup(AvatarDefs.HEROES[Game.avatar_id])
+	add_child(GroundLight.blob(Vector2(1.1, 1.1)))
 	avatar.attach("Spine", launcher())
 	avatar.play_arms("launcher")
 	_face = yaw
@@ -43,13 +44,18 @@ func _ready() -> void:
 static func launcher() -> Node3D:
 	var k := MeshKit.new()
 	var rot := Vector3(PI / 2, 0, 0)
-	k.cyl(Vector3(0, 0, -0.05), 0.1, 0.1, 1.0, Color("3d4f66"), rot)
-	k.cyl(Vector3(0, 0, -0.56), 0.14, 0.11, 0.1, Color("ffb01f"), rot)
-	k.cyl(Vector3(0, 0, 0.48), 0.11, 0.15, 0.12, Color("ffb01f"), rot)
-	k.box(Vector3(0, -0.15, -0.25), Vector3(0.06, 0.2, 0.08), Color("2b1b3d"))
-	k.box(Vector3(0, 0.14, -0.15), Vector3(0.05, 0.1, 0.18), Color("e8344e"))
-	var n := k.node(true)
-	n.position = Vector3(0.33, 1.56, -0.12)
+	var g := k.gloss()
+	g.cyl(Vector3(0, 0, -0.05), 0.075, 0.075, 1.06, Color("2b3038"), rot, 16)
+	k.cyl(Vector3(0, 0, -0.56), 0.092, 0.088, 0.14, Color("14161b"), rot, 16)
+	k.cyl(Vector3(0, 0, 0.5), 0.078, 0.11, 0.12, Color("14161b"), rot, 16)
+	k.box(Vector3(0, 0.0, -0.05), Vector3(0.165, 0.1, 0.36), Color("3a3f47"))
+	k.lit().box(Vector3(0.084, 0.0, -0.05), Vector3(0.004, 0.018, 0.28), Color("62e6e8"))
+	k.lit().cyl(Vector3(0, 0, -0.632), 0.082, 0.082, 0.006, Color("ffa64d"), rot, 16)
+	k.cyl(Vector3(0, 0, -0.636), 0.07, 0.07, 0.006, Color("0a0b0e"), rot, 16)
+	k.box(Vector3(0, -0.13, -0.25), Vector3(0.035, 0.16, 0.05), Color("14161b"), Vector3(0.15, 0, 0))
+	k.box(Vector3(-0.06, 0.11, -0.14), Vector3(0.04, 0.07, 0.16), Color("14161b"))
+	var n := k.node()
+	n.position = Vector3(0.24, 1.53, -0.12)
 	return n
 
 
@@ -105,7 +111,7 @@ func _fire() -> void:
 	avatar.rotation.y = yaw
 	avatar.play_arms("fire", true)
 	var b := Basis(Vector3.UP, yaw)
-	fired.emit(Transform3D(aim_basis(), global_position + b * Vector3(0.36, 1.5, -0.5)))
+	fired.emit(Transform3D(aim_basis(), global_position + b * Vector3(0.28, 1.5, -0.5)))
 
 
 func hurt(amount: float) -> void:

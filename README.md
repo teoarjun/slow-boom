@@ -1,6 +1,6 @@
 # स्लो-बूम (Slow-Boom)
 
-स्लो-मोशन मिसाइल वाला थर्ड-पर्सन कार्टून गेम। Godot **4.8-stable** (standard, mono नहीं), GDScript।
+स्लो-मोशन मिसाइल वाला थर्ड-पर्सन ऐक्शन गेम, पुणे की एक शाम में। Godot **4.8-stable** (standard, mono नहीं), GDScript।
 
 ## चलाना
 
@@ -25,6 +25,7 @@ godot -e --path .              # एडिटर
 ```bash
 godot --headless --path . res://tests/autotest.tscn                  # पूरा गेम अपने-आप खेलता है
 godot --path . res://tests/autotest.tscn -- --shots=/tmp/shots       # साथ में स्क्रीनशॉट (फ़ोल्डर पहले से हो)
+godot --path . res://tests/shots.tscn -- --out=/tmp/shots            # हर जगह और मेन्यू की तस्वीरें, बिना खेले
 godot --path . res://tests/perf.tscn                                 # इस GPU पर fps
 ```
 
@@ -34,4 +35,4 @@ godot --path . res://tests/perf.tscn                                 # इस GP
 - iPhone: [docs/IOS.md](docs/IOS.md)
 - कोड की बनावट और फ़ैसले: [docs/DESIGN.md](docs/DESIGN.md)
 
-Font: Baloo 2 (SIL OFL, `assets/fonts/OFL.txt`)। मॉडल, ऐनिमेशन और आवाज़ें कोड से बनती हैं।
+Font: Rajdhani (SIL OFL, `assets/fonts/OFL.txt`)। मॉडल, ऐनिमेशन और आवाज़ें कोड से बनती हैं।

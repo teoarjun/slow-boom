@@ -11,7 +11,9 @@ var _life := 3.0
 
 func _ready() -> void:
 	if _mesh == null:
-		_mesh = MeshKit.new().ball(Vector3.ZERO, Vector3(0.12, 0.12, 0.12), Color("7dff3f"), 8, 6).mesh(true)
+		var k := MeshKit.new()
+		k.lit().ball(Vector3.ZERO, Vector3(0.1, 0.1, 0.1), Color("ff7a4a"), 8, 6)
+		_mesh = k.mesh()
 	var mi := MeshInstance3D.new()
 	mi.mesh = _mesh
 	add_child(mi)
