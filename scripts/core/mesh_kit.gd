@@ -21,7 +21,7 @@ var _b := PackedInt32Array()
 var _w := PackedFloat32Array()
 
 
-## Shared tiling noise used by the surface, road and sky shaders.
+## Shared tiling noise used by the road and sky shaders.
 static func grain() -> Texture2D:
 	if not _mats.has("grain"):
 		var f := FastNoiseLite.new()
@@ -40,7 +40,7 @@ static func shader(id: String) -> ShaderMaterial:
 	if not _mats.has(id):
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/%s.gdshader" % id)
-		if id in ["surface", "road", "day_sky"]:
+		if id in ["road", "day_sky"]:
 			m.set_shader_parameter("grain", grain())
 		_mats[id] = m
 	return _mats[id]
@@ -51,10 +51,28 @@ static func material(skinned: bool) -> Material:
 		return shader("surface")
 	if not _mats.has("skin"):
 		var m: ShaderMaterial = shader("surface").duplicate()
-		m.set_shader_parameter("grain_amount", 0.0)
-		m.set_shader_parameter("gamma", 1.45)
+		m.set_shader_parameter("rim", 0.55)
+		m.next_pass = outline(0.014)
 		_mats["skin"] = m
 	return _mats["skin"]
+
+
+## Toon surface with a black outline, for vehicles, weapons and other key props.
+static func inked() -> ShaderMaterial:
+	if not _mats.has("inked"):
+		var m: ShaderMaterial = shader("surface").duplicate()
+		m.set_shader_parameter("rim", 0.35)
+		m.next_pass = outline(0.022)
+		_mats["inked"] = m
+	return _mats["inked"]
+
+
+static func outline(width: float, from_mesh_kit := true) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/outline.gdshader")
+	m.set_shader_parameter("width", width)
+	m.set_shader_parameter("smooth_tangent", from_mesh_kit)
+	return m
 
 
 static func glow(col: Color, alpha := 1.0) -> StandardMaterial3D:
@@ -322,7 +340,8 @@ func arch(p: Vector3, w: float, h: float, col: Color, depth := 0.0) -> MeshKit:
 	return self
 
 
-func mesh() -> ArrayMesh:
+## ink = draw a black outline around the whole thing.
+func mesh(ink := false) -> ArrayMesh:
 	for alpha: float in _subs:
 		var k: MeshKit = _subs[alpha]
 		var base := _v.size()
@@ -344,15 +363,30 @@ func mesh() -> ArrayMesh:
 	arr[Mesh.ARRAY_NORMAL] = _n
 	arr[Mesh.ARRAY_COLOR] = _c
 	arr[Mesh.ARRAY_INDEX] = _i
+	if ink or not _b.is_empty():
+		arr[Mesh.ARRAY_TANGENT] = _smooth_normals()
 	if not _b.is_empty():
 		arr[Mesh.ARRAY_BONES] = _b
 		arr[Mesh.ARRAY_WEIGHTS] = _w
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	m.surface_set_material(0, material(not _b.is_empty()))
+	m.surface_set_material(0, inked() if ink and _b.is_empty() else material(not _b.is_empty()))
 	return m
 
 
-func node() -> MeshInstance3D:
+func _smooth_normals() -> PackedFloat32Array:
+	var sum := {}
+	for i in _v.size():
+		var id := Vector3i((_v[i] * 500.0).round())
+		sum[id] = sum.get(id, Vector3.ZERO) + _n[i]
+	var out := PackedFloat32Array()
+	for i in _v.size():
+		var n: Vector3 = sum[Vector3i((_v[i] * 500.0).round())]
+		n = n.normalized() if n.length_squared() > 0.01 else _n[i]
+		out.append_array([n.x, n.y, n.z, 1.0])
+	return out
+
+
+func node(ink := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = mesh()
+	mi.mesh = mesh(ink)
 	return mi

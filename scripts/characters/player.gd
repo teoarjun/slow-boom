@@ -54,7 +54,7 @@ static func launcher() -> Node3D:
 	k.cyl(Vector3(0, 0, -0.636), 0.07, 0.07, 0.006, Color("0a0b0e"), rot, 16)
 	k.box(Vector3(0, -0.13, -0.25), Vector3(0.035, 0.16, 0.05), Color("14161b"), Vector3(0.15, 0, 0))
 	k.box(Vector3(-0.06, 0.11, -0.14), Vector3(0.04, 0.07, 0.16), Color("14161b"))
-	var n := k.node()
+	var n := k.node(true)
 	n.position = Vector3(0.24, 1.53, -0.12)
 	return n
 

@@ -46,7 +46,7 @@ func _ready() -> void:
 	k.box(Vector3(0, -0.02, 0.06), Vector3(0.035, 0.09, 0.14), Color("101216"))
 	k.box(Vector3(0, -0.2, 0.08), Vector3(0.035, 0.06, 0.16), Color("101216"))
 	k.lit().box(Vector3(0, -0.385, 0), Vector3(0.02, 0.01, 0.02), Color("ff4a38"))
-	var gun := k.node()
+	var gun := k.node(true)
 	gun.visibility_range_begin = 1.7
 	gun.visibility_range_end = 50.0
 	gun.position = Vector3(0.25, 0.8, -0.02)

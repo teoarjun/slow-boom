@@ -1,8 +1,8 @@
 class_name Landmarks
 ## Stylised nods to Pune sights. They are scenery: missiles cannot break them.
 
-const WARM := Color("ffb765")
-const BULB := Color("ffdca0")
+const WARM := Color("ffa33a")
+const BULB := Color("ffd285")
 
 
 static func _solid(l: Level, xf: Transform3D, pos: Vector3, size: Vector3) -> void:
@@ -34,7 +34,7 @@ static func _spire(k: MeshKit, p: Vector3, r: float, h: float, col: Color, hi: C
 		if t < n - 1:
 			k.cyl(p + Vector3(0, h * b, 0), rb * 1.07, rb * 1.07, h * 0.012, hi, Vector3.ZERO, seg)
 	k.ball(p + Vector3(0, h * 1.02, 0), Vector3(r * 0.16, r * 0.12, r * 0.16), hi, 8, 5)
-	k.cyl(p + Vector3(0, h * 1.02 + r * 0.25, 0), r * 0.05, 0.0, r * 0.5, Color("d9a441"), Vector3.ZERO, 6)
+	k.cyl(p + Vector3(0, h * 1.02 + r * 0.25, 0), r * 0.05, 0.0, r * 0.5, Color("eeaa2b"), Vector3.ZERO, 6)
 
 
 ## Aga Khan Palace: cream arcades, Italian arches, red tile roofs, a stepped centre tower.
@@ -43,10 +43,10 @@ static func palace(l: Level, xf: Transform3D) -> void:
 	var k := MeshKit.new()
 	k.xf = xf
 	k.grime = 0.18
-	var w := Color("c9bfa8")
-	var trim := Color("ded5bf")
-	var red := Color("7d3524")
-	var dark := Color("2a2320")
+	var w := Color("e7d8b6")
+	var trim := Color("ece3cb")
+	var red := Color("bd4022")
+	var dark := Color("2b2d4a")
 	k.box(Vector3(0, 2.6, -2.5), Vector3(26, 5.2, 6), w)
 	k.box(Vector3(0, 5.3, -2.5), Vector3(26.6, 0.3, 6.6), trim)
 	k.box(Vector3(0, 4.75, 0.62), Vector3(26.2, 0.14, 0.3), trim)
@@ -54,7 +54,7 @@ static func palace(l: Level, xf: Transform3D) -> void:
 		var x := -11.25 + i * 2.5
 		var hot := i % 3 != 1
 		k.arch(Vector3(x, 0.3, 0.53), 2.0, 3.95, trim, 0.0)
-		(k.lit() if hot else k).arch(Vector3(x, 0.3, 0.56), 1.68, 3.65, Color("e39a52") if hot else dark, 0.0)
+		(k.lit() if hot else k).arch(Vector3(x, 0.3, 0.56), 1.68, 3.65, Color("f38f2c") if hot else dark, 0.0)
 		k.box(Vector3(x, 1.2, 0.6), Vector3(1.68, 0.08, 0.06), dark)
 		k.cyl(Vector3(x - 1.25, 2.1, 0.8), 0.15, 0.13, 3.6, trim, Vector3.ZERO, 10)
 		k.box(Vector3(x - 1.25, 3.95, 0.8), Vector3(0.42, 0.16, 0.42), trim)
@@ -86,7 +86,7 @@ static func palace(l: Level, xf: Transform3D) -> void:
 		k.lit().arch(Vector3(6.8 * s, 9.9, -2.17), 0.9, 1.8, WARM, 0.0)
 	k.box(Vector3(0, 0.15, 1.2), Vector3(26, 0.3, 1.6), trim.darkened(0.2))
 	for i in 12:
-		k.ball(Vector3(-12 + i * 2.2, 0.5, 2.5), Vector3(0.95, 0.5 + 0.12 * (i % 3), 0.5), Color("24382a").lightened(0.03 * (i % 3)), 7, 5)
+		k.ball(Vector3(-12 + i * 2.2, 0.5, 2.5), Vector3(0.95, 0.5 + 0.12 * (i % 3), 0.5), Color("49875c").lightened(0.03 * (i % 3)), 7, 5)
 	k.xf = Transform3D.IDENTITY
 	l.add_child(k.node())
 	_solid(l, xf, Vector3(0, 5.5, -2.2), Vector3(26, 11, 6.6))
@@ -102,9 +102,9 @@ static func chhatri_kit(xf: Transform3D) -> MeshKit:
 	var k := MeshKit.new()
 	k.xf = xf
 	k.grime = 0.3
-	var st := Color("6b5844")
-	var hi := Color("98805f")
-	var dark := Color("1d1814")
+	var st := Color("b1895e")
+	var hi := Color("cda46b")
+	var dark := Color("2b2d4a")
 	k.box(Vector3(0, 0.35, 0), Vector3(18, 0.7, 10.6), st.darkened(0.3))
 	k.box(Vector3(0, 0.85, 0), Vector3(17, 0.3, 9.6), st)
 	# Sanctum, then the tower with four smaller copies of itself on each tier
@@ -142,7 +142,7 @@ static func mandapa(l: Level, pos: Vector3) -> void:
 	var k := MeshKit.new()
 	k.xf = Transform3D(Basis.IDENTITY, pos)
 	k.grime = 0.3
-	var st := Color("4c423a")
+	var st := Color("99806b")
 	k.cyl(Vector3(0, 0.25, 0), 5.6, 5.4, 0.5, st.darkened(0.2), Vector3.ZERO, 28)
 	k.cyl(Vector3(0, 0.65, 0), 4.9, 4.8, 0.3, st, Vector3.ZERO, 28)
 	for r in [[4.2, 14], [2.2, 6]]:
@@ -150,7 +150,7 @@ static func mandapa(l: Level, pos: Vector3) -> void:
 			var a: float = TAU * i / r[1]
 			k.box(Vector3(cos(a) * r[0], 2.2, sin(a) * r[0]), Vector3(0.5, 2.8, 0.5), st.lightened(0.07), Vector3(0, -a, 0))
 			k.box(Vector3(cos(a) * r[0], 3.5, sin(a) * r[0]), Vector3(0.8, 0.25, 0.8), st.lightened(0.14), Vector3(0, -a, 0))
-	k.lit().cyl(Vector3(0, 2.2, 0), 1.2, 1.2, 2.7, Color("e88a3c"), Vector3.ZERO, 12)
+	k.lit().cyl(Vector3(0, 2.2, 0), 1.2, 1.2, 2.7, Color("f5872c"), Vector3.ZERO, 12)
 	k.cyl(Vector3(0, 3.85, 0), 5.1, 5.3, 0.45, st, Vector3.ZERO, 28)
 	k.cyl(Vector3(0, 4.3, 0), 5.0, 4.2, 0.5, st.lightened(0.05), Vector3.ZERO, 28)
 	k.cyl(Vector3(0, 4.7, 0), 1.6, 1.2, 0.5, st, Vector3.ZERO, 16)
@@ -172,12 +172,12 @@ static func lit_temple(l: Level, pos: Vector3, yaw: float, size := 1.0) -> void:
 	var k := MeshKit.new()
 	k.xf = Transform3D(Basis.from_euler(Vector3(0, yaw, 0)).scaled(Vector3.ONE * size), pos)
 	var g := k.lit()
-	var lo := Color("2b4fb8")
-	var hi := Color("8fc0ff")
-	g.box(Vector3(0, 1.5, 0), Vector3(30, 3, 14), Color("e0a05a"))
+	var lo := Color("2857de")
+	var hi := Color("70aeff")
+	g.box(Vector3(0, 1.5, 0), Vector3(30, 3, 14), Color("f19939"))
 	g.box(Vector3(0, 5, 0), Vector3(26, 4.4, 11), lo.darkened(0.25))
 	for i in 11:
-		g.arch(Vector3(-12 + i * 2.4, 3.2, 5.55), 1.5, 3.4, Color("ffcf8f"), 0.0)
+		g.arch(Vector3(-12 + i * 2.4, 3.2, 5.55), 1.5, 3.4, Color("ffc270"), 0.0)
 	for t in [[0, 0, 3.4, 15], [-6.4, 0, 2.4, 10.5], [6.4, 0, 2.4, 10.5], [-11, 1, 1.7, 7.5], [11, 1, 1.7, 7.5], [-3.4, 3, 1.4, 6], [3.4, 3, 1.4, 6]]:
 		_spire(g, Vector3(t[0], 7.2, t[1]), t[2], t[3], lo, hi, 8)
 	l.add_child(k.node())
@@ -185,7 +185,7 @@ static func lit_temple(l: Level, pos: Vector3, yaw: float, size := 1.0) -> void:
 
 ## Street lamp: slim post, one short arm, a bright LED head.
 static func lamp(k: MeshKit, p: Vector3, toward: Vector3, col: Color) -> void:
-	var post := Color("1b1e24")
+	var post := Color("2b2d4a")
 	k.cyl(p + Vector3(0, 2.8, 0), 0.07, 0.045, 5.6, post, Vector3.ZERO, 7)
 	k.cyl(p + Vector3(0, 0.3, 0), 0.13, 0.1, 0.6, post, Vector3.ZERO, 8)
 	k.box(p + Vector3(0, 5.6, 0) + toward * 0.6, Vector3(0.07, 0.06, 0.07) + toward.abs() * 1.3, post)
@@ -202,6 +202,6 @@ static func string_lights(k: MeshKit, a: Vector3, b: Vector3) -> void:
 		var p := a.lerp(b, t) + Vector3.DOWN * sin(t * PI) * 1.2
 		if i:
 			var d := p - last
-			k.box((p + last) * 0.5, Vector3(d.length() if absf(d.x) > absf(d.z) else 0.015, 0.015, 0.015 if absf(d.x) > absf(d.z) else d.length()), Color("101216"), Vector3(0, 0, atan2(d.y, d.x)) if absf(d.x) > absf(d.z) else Vector3(-atan2(d.y, d.z), 0, 0))
+			k.box((p + last) * 0.5, Vector3(d.length() if absf(d.x) > absf(d.z) else 0.015, 0.015, 0.015 if absf(d.x) > absf(d.z) else d.length()), Color("2b2d4a"), Vector3(0, 0, atan2(d.y, d.x)) if absf(d.x) > absf(d.z) else Vector3(-atan2(d.y, d.z), 0, 0))
 		k.lit().ball(p + Vector3.DOWN * 0.08, Vector3(0.055, 0.075, 0.055), BULB, 5, 3)
 		last = p

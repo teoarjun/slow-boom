@@ -27,7 +27,7 @@ func _ready() -> void:
 	q.size = Vector3(6.2, 5.4, 0.1)
 	_glow.mesh = q
 	_glow.position = Vector3(0, 2.7, -0.4)
-	_glow.material_override = MeshKit.glow(Color("62e6e8"), 0.16)
+	_glow.material_override = MeshKit.glow(Color("40f2f5"), 0.16)
 	_glow.visible = false
 	add_child(_glow)
 
@@ -37,9 +37,9 @@ func _ready() -> void:
 static func stonework() -> MeshKit:
 	var k := MeshKit.new()
 	k.grime = 0.35
-	var stone := Color("5d5146")
-	var hi := Color("7d6c5a")
-	var timber := Color("402a1c")
+	var stone := Color("a78b72")
+	var hi := Color("bd9c79")
+	var timber := Color("8f5028")
 	for s in [-1, 1]:
 		k.cyl(Vector3(5.5 * s, 3.9, 0), 2.75, 2.25, 7.8, stone, Vector3.ZERO, 18)
 		for y in [1.0, 3.6, 6.4]:
@@ -52,8 +52,8 @@ static func stonework() -> MeshKit:
 		k.box(Vector3(10.5 * s, 3, 0), Vector3(6, 6, 1.4), stone.darkened(0.12))
 		for a in 5:
 			k.box(Vector3((8.4 + a * 1.1) * s, 6.35, 0), Vector3(0.75, 0.75, 1.2), stone, Vector3.ZERO, Vector2(0.45, 0.8))
-		k.lit().box(Vector3(3.35 * s, 3.3, 1.5), Vector3(0.14, 0.34, 0.14), Color("ffb765"))
-		k.box(Vector3(3.35 * s, 3.55, 1.42), Vector3(0.22, 0.08, 0.3), Color("14161b"))
+		k.lit().box(Vector3(3.35 * s, 3.3, 1.5), Vector3(0.14, 0.34, 0.14), Color("ffa33a"))
+		k.box(Vector3(3.35 * s, 3.55, 1.42), Vector3(0.22, 0.08, 0.3), Color("2b2d4a"))
 		# Spandrels turn the square opening into a pointed arch
 		for t in 5:
 			k.box(Vector3((3.0 - t * 0.6) * s, 5.25 + t * 0.13, 0.5), Vector3(0.62, 1.0 - t * 0.2, 1.5), hi if t % 2 else stone)
@@ -61,7 +61,7 @@ static func stonework() -> MeshKit:
 	k.box(Vector3(0, 5.75, 1.25), Vector3(7.0, 0.18, 0.2), hi)
 	# Timber gallery
 	k.box(Vector3(0, 7.85, -0.1), Vector3(8.0, 0.22, 3.4), timber)
-	k.lit().box(Vector3(0, 8.9, -0.6), Vector3(6.6, 1.5, 0.1), Color("d98a48"))
+	k.lit().box(Vector3(0, 8.9, -0.6), Vector3(6.6, 1.5, 0.1), Color("ee842b"))
 	for t in 8:
 		var x := -3.6 + t * 1.029
 		k.cyl(Vector3(x, 8.9, 1.2), 0.08, 0.07, 1.9, timber, Vector3.ZERO, 8)
@@ -71,9 +71,9 @@ static func stonework() -> MeshKit:
 			for q in 4:
 				k.box(Vector3(x + 0.15 + q * 0.25, 8.15, 1.25), Vector3(0.035, 0.4, 0.035), timber)
 	k.box(Vector3(0, 9.9, -0.1), Vector3(8.4, 0.16, 3.7), timber)
-	k.roof(Vector3(0, 10.4, -0.1), Vector3(8.8, 0.9, 4.1), Color("5c2e20"))
-	k.cyl(Vector3(0, 12.4, -0.1), 0.05, 0.04, 3.4, Color("1b1e24"), Vector3.ZERO, 6)
-	k.box(Vector3(0.72, 13.6, -0.1), Vector3(1.4, 0.8, 0.03), Color("c8641e"), Vector3(0, 0.15, 0), Vector2(0.96, 1))
+	k.roof(Vector3(0, 10.4, -0.1), Vector3(8.8, 0.9, 4.1), Color("a63e1e"))
+	k.cyl(Vector3(0, 12.4, -0.1), 0.05, 0.04, 3.4, Color("2b2d4a"), Vector3.ZERO, 6)
+	k.box(Vector3(0.72, 13.6, -0.1), Vector3(1.4, 0.8, 0.03), Color("e67729"), Vector3(0, 0.15, 0), Vector2(0.96, 1))
 	return k
 
 
@@ -81,12 +81,12 @@ static func doors() -> MeshKit:
 	var d := MeshKit.new()
 	d.grime = 0.3
 	for s in [-1, 1]:
-		d.box(Vector3(1.6 * s, 2.7, 0), Vector3(3.12, 5.4, 0.4), Color("3a2518"))
+		d.box(Vector3(1.6 * s, 2.7, 0), Vector3(3.12, 5.4, 0.4), Color("894922"))
 		for y in 3:
-			d.box(Vector3(1.6 * s, 0.9 + y * 1.8, 0.22), Vector3(3.1, 0.2, 0.08), Color("24262b"))
+			d.box(Vector3(1.6 * s, 0.9 + y * 1.8, 0.22), Vector3(3.1, 0.2, 0.08), Color("2b2d4a"))
 		for y in 6:
 			for x in 5:  # iron spikes against elephants
-				d.cyl(Vector3(1.6 * s + (x - 2) * 0.56, 0.5 + y * 0.88, 0.3), 0.06, 0.005, 0.28, Color("5a5f68"), Vector3(PI / 2, 0, 0), 6)
+				d.cyl(Vector3(1.6 * s + (x - 2) * 0.56, 0.5 + y * 0.88, 0.3), 0.06, 0.005, 0.28, Color("878e9c"), Vector3(PI / 2, 0, 0), 6)
 	return d
 
 

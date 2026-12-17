@@ -38,7 +38,7 @@ func _ready() -> void:
 		k.box(Vector3(0.22, 0, 0.34), Vector3(0.22, 0.02, 0.22), Color("2b3038"))
 		k.box(Vector3(0.18, 0, -0.12), Vector3(0.1, 0.015, 0.12), Color("2b3038"))
 	k.xf = Transform3D.IDENTITY
-	_body = k.node()
+	_body = k.node(true)
 	add_child(_body)
 	_body.add_child(Fx.trail())
 	Sfx.whoosh(true)

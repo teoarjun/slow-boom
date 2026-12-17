@@ -44,12 +44,12 @@ func _scene() -> void:
 	var k := MeshKit.new()
 	k.grime = 0.3
 	for s in [-1, 1]:
-		k.box(Vector3(7.2 * s, 0.06, -40), Vector3(3.6, 0.16, 110), Color("5a554c"))
+		k.box(Vector3(7.2 * s, 0.06, -40), Vector3(3.6, 0.16, 110), Color("e9d3a8"))
 		for i in 8:
 			var p := Vector3(5.7 * s, 0, -3.0 - i * 7.0 - (2.0 if s > 0 else 0.0))
 			Landmarks.lamp(k, p, Vector3(-s, 0, 0), Landmarks.WARM)
 	for i in 12:
-		k.box(Vector3(0, 0.06, -3 - i * 5.0), Vector3(0.12, 0.02, 2.2), Color("a9a79f"))
+		k.box(Vector3(0, 0.06, -3 - i * 5.0), Vector3(0.12, 0.02, 2.2), Color.WHITE)
 	for z in [-9, -22, -36]:
 		Landmarks.string_lights(k, Vector3(-8, 7.4, z), Vector3(8, 7.4, z))
 	for p in [Vector3(-7.4, 0, -14), Vector3(7.2, 0, -24)]:
@@ -79,7 +79,7 @@ func _scene() -> void:
 	LevelData._skyline(self, rng, Vector3(0, 0, -40), 110)
 	var ck := MeshKit.new()
 	Vehicle.coupe(ck, Color("c9ccd0"))
-	var car := ck.node()
+	var car := ck.node(true)
 	car.position = Vector3(2.35, 0.05, -1.75)
 	car.rotation.y = 2.55
 	add_child(car)

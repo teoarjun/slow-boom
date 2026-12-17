@@ -1,24 +1,24 @@
 shader_type spatial;
-// Every MeshKit surface in one draw call. Vertex alpha picks the finish:
-// 1 = matte with a little grain (plaster, stone), 0.5 = gloss (paint, glass), 0 = self-lit.
-// Object space grain, so debris does not swim.
-uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
-uniform float grain_amount = 0.76;
-uniform float scale = 0.16;
-uniform float gamma = 2.2;  // deep colour for walls, softer for skin and cloth
-varying vec2 guv;
+render_mode specular_disabled;
+// The one toon material. Three flat light steps, a lit rim, saturated vertex colours.
+// Vertex alpha picks the finish: 1 = matte, 0.5 = gloss (hard highlight), 0 = self-lit.
+uniform float rim = 0.0;  // characters and props; walls would glow at a glancing view
 varying vec4 tint;
 void vertex() {
-	vec3 a = abs(NORMAL);
-	guv = (a.y > 0.6 ? VERTEX.xz : a.x > a.z ? VERTEX.zy : VERTEX.xy) * scale;
-	tint = vec4(pow(COLOR.rgb, vec3(COLOR.a < 0.25 ? 1.25 : min(gamma, COLOR.a < 0.75 ? 1.7 : 3.0))), COLOR.a);
+	tint = vec4(pow(COLOR.rgb, vec3(2.2)), COLOR.a);
 }
 void fragment() {
-	float matte = step(0.75, tint.a);
 	float glow = step(tint.a, 0.25);
-	float g = mix(1.0, 1.0 - grain_amount * 0.5 + texture(grain, guv).r * grain_amount, matte);
-	ALBEDO = tint.rgb * g * (1.0 - glow);
-	EMISSION = tint.rgb * glow;
-	ROUGHNESS = mix(0.2, 0.85, matte);
-	SPECULAR = mix(0.75, 0.25, matte) * (1.0 - glow);
+	float gloss = step(tint.a, 0.75) * (1.0 - glow);
+	ALBEDO = tint.rgb * (1.0 - glow);
+	float edge = smoothstep(0.62, 0.70, 1.0 - max(dot(NORMAL, VIEW), 0.0));
+	EMISSION = tint.rgb * glow * 1.15 + (tint.rgb * 0.5 + 0.12) * edge * max(rim, gloss * 0.5) * (1.0 - glow);
+	ROUGHNESS = 1.0 - gloss * 0.8;
+}
+void light() {
+	float d = dot(NORMAL, LIGHT);
+	float ramp = 0.18 + 0.42 * smoothstep(-0.04, 0.02, d) + 0.40 * smoothstep(0.42, 0.48, d);
+	DIFFUSE_LIGHT += ramp * mix(0.35, 1.0, smoothstep(0.35, 0.65, ATTENUATION)) * LIGHT_COLOR / PI;
+	float h = max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0);
+	SPECULAR_LIGHT += smoothstep(0.965, 0.975, h) * step(ROUGHNESS, 0.5) * 0.45 * LIGHT_COLOR / PI;
 }

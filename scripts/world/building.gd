@@ -6,9 +6,9 @@ extends StaticBody3D
 const C := 3.0  ## cell size
 
 var cells := Vector3i(3, 3, 2)  ## width, floors, depth
-var wall := Color("8f7a5c")
-var trim := Color("a39880")
-var awning := Color("4a2320")
+var wall := Color("c8a26d")
+var trim := Color("d3c199")
+var awning := Color("983129")
 var sign_text := ""
 var glass := false  ## airport terminal look
 var tiled := true
@@ -33,7 +33,7 @@ func _ready() -> void:
 		_sign.font_size = 96
 		_sign.outline_size = 0
 		_sign.pixel_size = 0.0075 if not glass else 0.02
-		_sign.modulate = Color("ffe6c2") if not glass else Color("d9fbff")
+		_sign.modulate = Color("ffdfb1") if not glass else Color("cefaff")
 		_sign.position = Vector3(0, C * 0.94 if not glass else cells.y * C + 1.5, cells.z * C / 2 + (0.2 if not glass else 0.1))
 		_sign.visibility_range_end = 60.0 if not glass else 0.0
 		add_child(_sign)
@@ -61,7 +61,7 @@ func _redraw() -> void:
 	for c: Vector3i in _alive:
 		_cell(k, c, _centre(c))
 	if _sign and not glass:
-		k.box(Vector3(0, C * 0.94, cells.z * C / 2 + 0.1), Vector3(cells.x * C * 0.82, 0.62, 0.14), Color("14171d"))
+		k.box(Vector3(0, C * 0.94, cells.z * C / 2 + 0.1), Vector3(cells.x * C * 0.82, 0.62, 0.14), awning.darkened(0.1))
 		k.lit().box(Vector3(0, C * 0.94 - 0.34, cells.z * C / 2 + 0.12), Vector3(cells.x * C * 0.82, 0.03, 0.14), Color(["ffa64d", "62e6e8", "ff6a5a"][sign_text.length() % 3]))
 	_view.mesh = k.mesh()
 	_view.visible = not k.is_empty()
@@ -69,19 +69,18 @@ func _redraw() -> void:
 
 func _cell(k: MeshKit, c: Vector3i, o: Vector3) -> void:
 	var roll := (c.x * 7 + c.y * 13 + cells.x * 5 + cells.y * 3 + sign_text.length() * 11) % 10  # same every redraw
-	var plinth := Color("35332f")
+	var plinth := Color("6b675f")
 	k.grime = 0.42 if c.y == 0 else 0.16
 	k.box(o, Vector3.ONE * C, wall if (c.y > 0 or glass) else wall.lerp(plinth, 0.35))
 	k.grime = 0.0
 	k.box(o + Vector3(0, C * 0.47, 0), Vector3(C + 0.1, 0.14, C + 0.1), trim)
-	var ink := Color("171a20")
-	var timber := Color("3d2a1e")
-	var pane := Color("202a36")
+	var ink := Color("2b2d4a")
+	var timber := Color("8c5431")
+	var pane := Color("8fd8f5")
 	if c.z == cells.z - 1:
 		var f := o + Vector3(0, 0, C * 0.5)
 		if glass:
-			var hot := roll < 7
-			(k.lit() if hot else k).slab(f + Vector3(0, -0.05, 0.03), Vector3(2.72, 2.4, 0.08), Color("f0b877").darkened(0.12 * (roll % 3)) if hot else pane)
+			k.gloss().slab(f + Vector3(0, -0.05, 0.03), Vector3(2.72, 2.4, 0.08), pane.darkened(0.12 * (roll % 3)))
 			for s in 3:
 				k.slab(f + Vector3(-0.9 + s * 0.9, -0.05, 0.08), Vector3(0.06, 2.4, 0.08), ink)
 			k.slab(f + Vector3(0, 0.45, 0.08), Vector3(2.72, 0.06, 0.08), ink)
@@ -90,8 +89,7 @@ func _cell(k: MeshKit, c: Vector3i, o: Vector3) -> void:
 		else:
 			# Tall wada window: timber frame, lintel, half-open shutters
 			k.box(f + Vector3(0, 0.05, 0.03), Vector3(1.24, 1.86, 0.12), timber)
-			var on := roll % 10 < 6
-			(k.lit() if on else k).slab(f + Vector3(0, 0.05, 0.08), Vector3(1.0, 1.6, 0.04), Color(["ffb765", "ffcf8f", "e8904a"][roll % 3]) if on else pane)
+			k.gloss().slab(f + Vector3(0, 0.05, 0.08), Vector3(1.0, 1.6, 0.04), pane.darkened(0.16 * (roll % 3)))
 			k.slab(f + Vector3(0, 0.05, 0.11), Vector3(0.05, 1.6, 0.04), timber)
 			k.slab(f + Vector3(0, 0.4, 0.11), Vector3(1.0, 0.05, 0.04), timber)
 			k.box(f + Vector3(0, 1.06, 0.12), Vector3(1.6, 0.12, 0.28), trim.darkened(0.1))
@@ -103,20 +101,20 @@ func _cell(k: MeshKit, c: Vector3i, o: Vector3) -> void:
 				for s in [-1, 1]:
 					k.box(f + Vector3(0.95 * s, -1.2, 0.3), Vector3(0.1, 0.4, 0.5), timber, Vector3(0.5, 0, 0))
 			elif roll % 3 == 0:
-				k.box(f + Vector3(0.95, -0.55, 0.22), Vector3(0.75, 0.5, 0.36), Color("8d8f90"))
+				k.box(f + Vector3(0.95, -0.55, 0.22), Vector3(0.75, 0.5, 0.36), Color("b6b9ba"))
 				k.cyl(f + Vector3(0.95, -0.55, 0.41), 0.19, 0.19, 0.02, ink, Vector3(PI / 2, 0, 0), 10)
 	for side in [[0, -1.0], [cells.x - 1, 1.0]]:
 		if c.x == side[0] and c.y > 0:
 			k.box(o + Vector3(C * 0.5 * side[1], 0.1, 0), Vector3(0.08, 1.3, 0.9), timber)
-			(k.lit() if roll % 4 == 0 else k).box(o + Vector3(C * 0.5 * side[1], 0.1, 0), Vector3(0.1, 1.1, 0.7), Color("ffb765") if roll % 4 == 0 else pane)
+			k.gloss().box(o + Vector3(C * 0.5 * side[1], 0.1, 0), Vector3(0.1, 1.1, 0.7), pane)
 	if c.y == cells.y - 1:
 		if tiled and not glass:
-			k.roof(o + Vector3(0, C * 0.5 + 0.5, 0), Vector3(C, 0.9, C + 0.7), Color("6e3826").lightened(0.03 * (roll % 3)))
+			k.roof(o + Vector3(0, C * 0.5 + 0.5, 0), Vector3(C, 0.9, C + 0.7), Color("b34520").lightened(0.03 * (roll % 3)))
 		else:
 			k.box(o + Vector3(0, C * 0.5 + 0.3, (C * 0.5 - 0.1) * (1.0 if c.z == cells.z - 1 else -1.0)), Vector3(C, 0.6, 0.16), wall.darkened(0.12))
 			if not glass and roll < 4:
 				# Black water tank on legs: no Pune roof without one
-				k.box(o + Vector3(0, C * 0.5 + 0.3, 0), Vector3(1.0, 0.5, 1.0), Color("57534d"))
+				k.box(o + Vector3(0, C * 0.5 + 0.3, 0), Vector3(1.0, 0.5, 1.0), Color("8d877d"))
 				k.cyl(o + Vector3(0, C * 0.5 + 1.1, 0), 0.6, 0.6, 1.1, ink, Vector3.ZERO, 12)
 				k.cyl(o + Vector3(0, C * 0.5 + 1.75, 0), 0.6, 0.2, 0.2, ink, Vector3.ZERO, 12)
 
@@ -126,15 +124,15 @@ func _shop(k: MeshKit, f: Vector3, roll: int, ink: Color) -> void:
 	var open := roll % 10 < 6
 	k.slab(f + Vector3(0, -0.2, 0.02), Vector3(2.56, 2.5, 0.1), ink)
 	if open:
-		k.lit().slab(f + Vector3(0, -0.3, 0.06), Vector3(2.36, 2.2, 0.04), Color("eea45a").darkened(0.07 * (roll % 3)))
+		k.slab(f + Vector3(0, -0.3, 0.06), Vector3(2.36, 2.2, 0.04), Color("ffe9b0").darkened(0.07 * (roll % 3)))
 		for s in 3:
-			k.slab(f + Vector3(0, -0.1 + s * 0.4, 0.1), Vector3(2.3, 0.04, 0.06), Color("4a3020"))
+			k.slab(f + Vector3(0, -0.1 + s * 0.4, 0.1), Vector3(2.3, 0.04, 0.06), Color("985329"))
 			for t in 5:
 				k.slab(f + Vector3(-0.92 + t * 0.46, 0.03 + s * 0.4, 0.1), Vector3(0.2 + 0.04 * ((t + s + roll) % 3), 0.2, 0.06), Color(["6b3a24", "8a6a3a", "33464a", "7a2c2a"][(t * 3 + s + roll) % 4]))
-		k.box(f + Vector3(0, -1.0, 0.3), Vector3(2.3, 0.9, 0.5), Color("4b3a2c"), Vector3.ZERO, Vector2(1.02, 1.05))
+		k.box(f + Vector3(0, -1.0, 0.3), Vector3(2.3, 0.9, 0.5), Color("996c48"), Vector3.ZERO, Vector2(1.02, 1.05))
 	else:
 		for s in 9:
-			k.slab(f + Vector3(0, -1.28 + s * 0.25, 0.09), Vector3(2.36, 0.2, 0.06), Color("6a6e72").darkened(0.12 * (s % 2)))
+			k.slab(f + Vector3(0, -1.28 + s * 0.25, 0.09), Vector3(2.36, 0.2, 0.06), Color("989ea4").darkened(0.12 * (s % 2)))
 		k.slab(f + Vector3(0, -0.2, 0.1), Vector3(2.36, 0.015, 0.06), ink)
 	k.box(f + Vector3(0, 0.83, 0.52), Vector3(2.8, 0.05, 1.05), awning, Vector3(0.28, 0, 0))
 	k.box(f + Vector3(0, 0.62, 1.0), Vector3(2.8, 0.2, 0.03), awning.darkened(0.2))
@@ -194,11 +192,11 @@ func _shatter(c: Vector3i, pos: Vector3) -> void:
 	var h := C * 0.5
 	for x in 2:
 		for y in 2:
-			var col: Color = [wall, trim, wall.darkened(0.15), Color("6b4030")][randi() % 4]
+			var col: Color = [wall, trim, wall.darkened(0.15), Color("e8835a")][randi() % 4]
 			var size := Vector3(h * 0.95, h * 0.95, C * 0.6)
 			var off := Vector3((x - 0.5) * h, (y - 0.5) * h, 0)
 			var xf := global_transform * Transform3D(Basis.IDENTITY, _centre(c) + off)
 			var away := (xf.origin - pos)
 			var vel := away.normalized() * randf_range(5, 11) + Vector3.UP * randf_range(2, 6)
-			var k := MeshKit.new().box(Vector3.ZERO, size, col).box(Vector3(0, 0, h * 0.5), size * Vector3(0.7, 0.7, 0.3), Color("6b4030"))
+			var k := MeshKit.new().box(Vector3.ZERO, size, col).box(Vector3(0, 0, h * 0.5), size * Vector3(0.7, 0.7, 0.3), Color("b15634"))
 			Debris.spawn(level, k.mesh(), size, xf, vel, true)
