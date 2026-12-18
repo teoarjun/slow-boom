@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/hero_01_commando.res" id="1_g03lx"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_cpb65"]
+radius = 0.3
+height = 1.8
+
+[node name="hero_01_commando" type="CharacterBody3D" unique_id=947835364]
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1831046845]
+mesh = ExtResource("1_g03lx")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=2096356073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_cpb65")

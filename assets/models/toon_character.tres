@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/outline.gdshader" id="1_u2uhs"]
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="2_g865f"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3u34a"]
+render_priority = 0
+shader = ExtResource("1_u2uhs")
+shader_parameter/width = 0.014
+shader_parameter/smooth_tangent = false
+shader_parameter/ink = Color(0.08, 0.07, 0.16, 1)
+
+[resource]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_3u34a")
+shader = ExtResource("2_g865f")
+shader_parameter/rim = 0.55

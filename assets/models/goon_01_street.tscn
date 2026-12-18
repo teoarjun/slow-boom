@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/goon_01_street.res" id="1_7j4ou"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ivvnv"]
+radius = 0.4
+height = 1.9000002
+
+[node name="goon_01_street" type="CharacterBody3D" unique_id=1965813896]
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1391378265]
+mesh = ExtResource("1_7j4ou")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1570326982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9500001, 0)
+shape = SubResource("CapsuleShape3D_ivvnv")
