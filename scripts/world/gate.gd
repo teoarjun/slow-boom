@@ -14,10 +14,12 @@ var _glow: MeshInstance3D
 func _ready() -> void:
 	collision_layer = Game.LAYER_WORLD
 	collision_mask = 0
-	add_child(stonework().node())
+	add_child(stonework(false).node())
+	add_child(flanks())
 	for s in [-1, 1]:
 		_box(Vector3(5.5 * s, 4, 0), Vector3(4.6, 8, 4.6))
-		_box(Vector3(10.5 * s, 3, 0), Vector3(6, 6, 1.4))
+		_box(Vector3(11.0 * s, 2.6, 0), Vector3(8.0, 5.2, 1.1))
+		_box(Vector3(14.75 * s, 3, 0), Vector3(3.1, 6, 3.0))
 	_box(Vector3(0, 6.6, 0), Vector3(7, 2.2, 2.4))
 	_door = doors().node()
 	add_child(_door)
@@ -34,11 +36,11 @@ func _ready() -> void:
 
 ## Shaniwar Wada's Delhi gate: bastions, pointed arch, timber gallery and flag.
 ## Static so the menu hologram can reuse it.
-static func stonework() -> MeshKit:
+static func stonework(wings := true) -> MeshKit:
 	var k := MeshKit.new()
 	k.grime = 0.35
-	var stone := Color("a78b72")
-	var hi := Color("bd9c79")
+	var stone := Color("b8946c")
+	var hi := Color("d3b080")
 	var timber := Color("8f5028")
 	for s in [-1, 1]:
 		k.cyl(Vector3(5.5 * s, 3.9, 0), 2.75, 2.25, 7.8, stone, Vector3.ZERO, 18)
@@ -49,9 +51,10 @@ static func stonework() -> MeshKit:
 		for a in 12:  # leaf-shaped merlons
 			var t := a * TAU / 12
 			k.box(Vector3(5.5 * s + cos(t) * 2.38, 8.55, sin(t) * 2.38), Vector3(0.3, 0.85, 0.82), stone.lightened(0.05), Vector3(0, -t, 0), Vector2(0.8, 0.45))
-		k.box(Vector3(10.5 * s, 3, 0), Vector3(6, 6, 1.4), stone.darkened(0.12))
-		for a in 5:
-			k.box(Vector3((8.4 + a * 1.1) * s, 6.35, 0), Vector3(0.75, 0.75, 1.2), stone, Vector3.ZERO, Vector2(0.45, 0.8))
+		if wings:
+			k.box(Vector3(10.5 * s, 3, 0), Vector3(6, 6, 1.4), stone.darkened(0.12))
+			for a in 5:
+				k.box(Vector3((8.4 + a * 1.1) * s, 6.35, 0), Vector3(0.75, 0.75, 1.2), stone, Vector3.ZERO, Vector2(0.45, 0.8))
 		k.lit().box(Vector3(3.35 * s, 3.3, 1.5), Vector3(0.14, 0.34, 0.14), Color("ffa33a"))
 		k.box(Vector3(3.35 * s, 3.55, 1.42), Vector3(0.22, 0.08, 0.3), Color("2b2d4a"))
 		# Spandrels turn the square opening into a pointed arch
@@ -75,6 +78,19 @@ static func stonework() -> MeshKit:
 	k.cyl(Vector3(0, 12.4, -0.1), 0.05, 0.04, 3.4, Color("2b2d4a"), Vector3.ZERO, 6)
 	k.box(Vector3(0.72, 13.6, -0.1), Vector3(1.4, 0.8, 0.03), Color("e67729"), Vector3(0, 0.15, 0), Vector2(0.96, 1))
 	return k
+
+
+## Fort walls that run out from both bastions, each ending in a tower.
+static func flanks() -> Node3D:
+	var n := Node3D.new()
+	for s in [-1, 1]:
+		var w := Props.sculpt("wall_fort_half")
+		w.scale = Vector3.ONE * 1.5
+		w.position.x = 7.0 * s
+		w.rotation.y = PI if s > 0 else 0.0
+		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.add_child(w)
+	return n
 
 
 static func doors() -> MeshKit:

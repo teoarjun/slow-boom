@@ -72,20 +72,19 @@ func _scene() -> void:
 			b.rotation.y = -PI / 2 * s
 			z -= b.cells.x * 1.5 + 0.7
 			add_child(b)
-	var gate := Gate.stonework().node()
+	var gate := Gate.stonework(false).node()
 	gate.position = Vector3(0, 0, -58)
+	gate.add_child(Gate.flanks())
 	add_child(gate)
 	var doors := Gate.doors().node()
 	doors.position = gate.position
 	add_child(doors)
 	LevelData._skyline(self, rng, Vector3(0, 0, -40), 110)
-	var ck := MeshKit.new()
-	Vehicle.coupe(ck, Color("ff5a4a"))
-	var car := ck.node(true)
+	var car := Props.sculpt("veh_auto_01")
 	car.position = Vector3(2.35, 0.05, -1.75)
 	car.rotation.y = 2.55
 	add_child(car)
-	car.add_child(GroundLight.blob(Vector2(3.0, 5.4)))
+	car.add_child(GroundLight.blob(Vector2(2.4, 3.4)))
 	_avatar = Avatar.new()
 	_avatar.position = Vector3(0.98, 0.05, 0.35)
 	add_child(_avatar)
@@ -185,7 +184,7 @@ func _ui() -> void:
 		for i in AvatarDefs.HEROES.size():
 			_dots.draw_circle(Vector2(13 + i * 26, 3), 6, Ui.INK)
 			_dots.draw_circle(Vector2(13 + i * 26, 3), 4, Ui.AMBER if i == Game.avatar_id else Ui.DIM))
-	root.add_child(Ui.place(_dots, Vector2(0.5, 1), Vector2(mid - 62, -64), Vector2(130, 4)))
+	root.add_child(Ui.place(_dots, Vector2(0.5, 1), Vector2(mid - 13 * AvatarDefs.HEROES.size(), -64), Vector2(26 * AvatarDefs.HEROES.size(), 4)))
 	var gfx := Ui.choice(Quality.NAMES, Game.quality, func(q: int):
 		Game.quality = q
 		Game.quality_chosen = true

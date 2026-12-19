@@ -208,9 +208,8 @@ static func _street_one(l: Level, rng: RandomNumberGenerator) -> void:
 		road(l, [[Vector3(6.6 * s, 0.05, -62), Vector3(3.0, 0.12, 160)]], Color("f2d9a6"))
 		if s < 0:
 			_row(l, rng, Vector3(-8.4, 0, 16), Vector3(-8.4, 0, -88), Vector3(1, 0, 0), 0)
-			_row(l, rng, Vector3(-8.4, 0, -120), Vector3(-8.4, 0, -134), Vector3(1, 0, 0), 3)
 		else:
-			_row(l, rng, Vector3(8.4, 0, 16), Vector3(8.4, 0, -134), Vector3(-1, 0, 0), 6)
+			_row(l, rng, Vector3(8.4, 0, 16), Vector3(8.4, 0, -118.5), Vector3(-1, 0, 0), 6)
 		l.add_solid(Vector3(17.5 * s, 8, -62), Vector3(1, 18, 190))
 	_kerbs(l, Vector3(-5.1, 0, 17), Vector3(-5.1, 0, -141))
 	_kerbs(l, Vector3(5.1, 0, 17), Vector3(5.1, 0, -141))
@@ -228,10 +227,11 @@ static func _street_one(l: Level, rng: RandomNumberGenerator) -> void:
 		["scooter", Vector3(6.1, 0, 7), Vector3.LEFT], ["scooter", Vector3(-6.1, 0, -8), Vector3.RIGHT], ["scooter", Vector3(6.1, 0, -40), Vector3.LEFT], ["scooter", Vector3(-6.1, 0, -78), Vector3.RIGHT],
 		["pots", Vector3(7.9, 0, -8), Vector3.LEFT], ["pots", Vector3(-7.9, 0, -1), Vector3.RIGHT], ["pots", Vector3(-7.9, 0, -29), Vector3.RIGHT], ["pots", Vector3(7.9, 0, -49), Vector3.LEFT], ["pots", Vector3(-7.9, 0, -69), Vector3.RIGHT]])
 	_skyline(l, rng, Vector3(0, 0, -60), 125)
-	# A wall with one gap: thread the missile through, or fly over.
 	for s in [-1, 1]:
-		l.add_solid(Vector3(5.4 * s, 1.6, -70), Vector3(6.2, 3.2, 0.8), k, Color("a78b72"))
-		k.box(Vector3(5.4 * s, 3.3, -70), Vector3(6.4, 0.2, 1.1), Color("bd9c79"))
+		# An old fort wall with one gap: thread the missile through, or fly over.
+		Landmarks.fort_wall(l, Vector3(8.55 * s, 0, -70), 0.0 if s > 0 else PI, 1.0, true)
+		# The street ends in the fort's forecourt
+		Landmarks.fort_wall(l, Vector3(9.4 * s, 0, -127.6), PI / 2, 1.2)
 	_static(l, k)
 	l.add_vehicle("rickshaw", Vector3(3.2, 0, -26), 0.3)
 	l.add_vehicle("rickshaw", Vector3(0.4, 0, -29), -0.5)
@@ -274,8 +274,10 @@ static func _street_two(l: Level, rng: RandomNumberGenerator) -> void:
 	_row(l, rng, Vector3(7.4, 0, 16), Vector3(7.4, 0, -59), Vector3(-1, 0, 0), 9)
 	_row(l, rng, Vector3(11, 0, -75), Vector3(36, 0, -75), Vector3(0, 0, 1), 4)
 	Landmarks.mandapa(l, Vector3(43, 0, -80.5))
-	_row(l, rng, Vector3(50, 0, -75), Vector3(86, 0, -75), Vector3(0, 0, 1), 7)
-	_row(l, rng, Vector3(14.5, 0, -60), Vector3(86, 0, -60), Vector3(0, 0, -1), 12)
+	_row(l, rng, Vector3(50, 0, -75), Vector3(76, 0, -75), Vector3(0, 0, 1), 7)
+	_row(l, rng, Vector3(14.5, 0, -60), Vector3(76, 0, -60), Vector3(0, 0, -1), 12)
+	for z in [-75.9, -59.1]:
+		Landmarks.fort_wall(l, Vector3(83.4, 0, z), 0.0, 1.15)
 	l.add_solid(Vector3(-16, 8, -30), Vector3(1, 18, 110))
 	l.add_solid(Vector3(15.5, 8, -18), Vector3(1, 18, 70))
 	l.add_solid(Vector3(40, 8, -88), Vector3(120, 18, 1))

@@ -95,11 +95,11 @@ static func _jump(lib: AnimationLibrary) -> void:
 
 # --- Arm poses --------------------------------------------------------------
 
-static func _arm_poses(skel: Skeleton3D, lib: AnimationLibrary, grip: Animation) -> void:
+static func _arm_poses(skel: Skeleton3D, lib: AnimationLibrary, grip: Animation, shapes := POSES) -> void:
 	_poses = {}
-	for id: String in POSES:
+	for id: String in shapes:
 		_apply(skel, lib.get_animation("idle"))
-		var p: Dictionary = POSES[id]
+		var p: Dictionary = shapes[id]
 		for s in ["R", "L"]:
 			if p.has(s):
 				_reach(skel, s, p[s], p.has("out"))

@@ -29,7 +29,7 @@ func _ready() -> void:
 	collision_mask = Game.LAYER_WORLD
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
-	cap.radius = 0.35
+	cap.radius = 0.42
 	cap.height = 1.75
 	cs.shape = cap
 	cs.position.y = 0.875
@@ -40,7 +40,9 @@ func _ready() -> void:
 	avatar.body.visibility_range_end = 90.0
 	_blob = GroundLight.blob(Vector2(1.1, 1.1))
 	add_child(_blob)
-	avatar.attach("Wrist.R", rifle(), "gun")
+	var gun := rifle()
+	gun.position += avatar.def.get("grip", Vector3.ZERO)
+	avatar.attach("Wrist.R", gun, "gun")
 	home = global_position
 	_goal = home
 	_shoot = randf_range(1.0, 2.6)

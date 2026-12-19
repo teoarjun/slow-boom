@@ -19,8 +19,8 @@ A third-person action game about one thing: fire a missile, time slows down, and
 | **Engine** | Godot 4.8, GDScript |
 | **Time** | About 5 hours 20 minutes from the first build prompt to the finished redesign on 17 December 2026. Claude was actively working for roughly 2 hours 40 minutes of that |
 | **Code** | About 4,900 lines of GDScript, written by AI |
-| **Not made by AI here** | The characters are free CC0 models by Quaternius, recoloured and changed by code. The font is Baloo 2 |
-| **Works** | 3 missions, 5 heroes, stars, touch controls, Linux and Android builds |
+| **Not made by Claude** | The Commando, the goons, the auto rickshaw and the fort walls started as [Meshy](https://www.meshy.ai) models (AI-generated, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [changes listed here](assets/incoming/CREDITS.md)), then painted, rigged and reduced by code in `tools/meshy`. The other characters are free CC0 models by Quaternius, recoloured by code. The font is Baloo 2 |
+| **Works** | 3 missions, 6 heroes, stars, touch controls, Linux and Android builds |
 | **Not done** | Never tested on a real phone, no iPhone build yet, no music, no multiplayer |
 
 **[How it was made](docs/MAKING_OF.md)** has every prompt, the timeline, what went wrong and what is still missing.
@@ -55,6 +55,8 @@ godot --path . res://tests/shots.tscn -- --out=/tmp/shots            # stills of
 godot --path . res://tests/fx_shots.tscn -- /tmp/shots               # missile and explosion
 godot --path . --resolution 1600x720 res://tests/ui_shots.tscn -- --out=/tmp/shots --touch   # HUD and touch buttons
 godot --headless --path . res://tests/bake.tscn                      # rebuild characters after changing AvatarDefs
+godot --path . res://tests/cast.tscn -- --out=/tmp/shots              # every pose of the sculpted characters
+godot --path . --resolution 1280x720 res://tests/autotest.tscn       # in a window: also tests the touch buttons (needs this size)
 godot --path . res://tests/perf.tscn                                 # fps on this GPU
 ```
 

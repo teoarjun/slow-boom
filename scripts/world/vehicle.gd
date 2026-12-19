@@ -4,7 +4,7 @@ extends StaticBody3D
 ## A blast lights a short fuse, so explosions ripple like dominoes in slow motion.
 
 const KINDS := {
-	"rickshaw": {"size": Vector3(1.5, 1.8, 2.6), "radius": 4.2},
+	"rickshaw": {"size": Vector3(1.54, 2.1, 2.5), "radius": 4.2},
 	"car": {"size": Vector3(1.9, 1.5, 4.0), "radius": 5.2},
 	"tempo": {"size": Vector3(2.1, 2.5, 4.8), "radius": 6.0},
 	"gas": {"size": Vector3(1.2, 1.1, 1.2), "radius": 4.4},
@@ -31,7 +31,11 @@ func _ready() -> void:
 	cs.shape = b
 	cs.position.y = size.y * 0.5
 	add_child(cs)
-	add_child(_model().node(true))
+	if kind == "rickshaw":
+		paint = Color("ffc21f")  # its debris
+		add_child(Props.sculpt("veh_auto_01"))
+	else:
+		add_child(_model().node(true))
 	add_child(GroundLight.blob(Vector2(size.x * 1.5, size.z * 1.25)))
 	set_physics_process(false)
 
@@ -69,18 +73,6 @@ func _model() -> MeshKit:
 	var warm := Color("ffda9a")
 	var tail := Color("ff3c2e")
 	match kind:
-		"rickshaw":
-			# Pune auto: black tub, yellow hood
-			g.hull([Vector2(-1.28, 0.42), Vector2(-1.3, 0.7), Vector2(-0.95, 1.0), Vector2(-0.6, 0.62), Vector2(0.3, 0.62), Vector2(1.2, 0.8), Vector2(1.28, 0.4), Vector2(0.9, 0.28), Vector2(-0.7, 0.28)], [[0.68, 0.94], [0.6, 1.0]], Color("2b2d4a"))
-			k.hull([Vector2(-0.98, 1.55), Vector2(-0.75, 1.72), Vector2(0.3, 1.78), Vector2(1.05, 1.68), Vector2(1.22, 1.2), Vector2(1.2, 0.8), Vector2(1.05, 0.8), Vector2(0.95, 1.5), Vector2(0.2, 1.62)], [[0.7, 0.96], [0.6, 1.0]], Color("dfa728"))
-			g.box(Vector3(0, 1.28, -0.94), Vector3(1.16, 0.52, 0.03), pane, Vector3(-0.18, 0, 0))
-			for s in [-1, 1]:
-				k.box(Vector3(0.62 * s, 1.28, -0.9), Vector3(0.05, 0.66, 0.05), ink, Vector3(-0.18, 0, 0))
-				k.lit().box(Vector3(0.5 * s, 0.6, 1.27), Vector3(0.12, 0.07, 0.03), tail)
-			k.box(Vector3(0, 0.82, 0.62), Vector3(1.1, 0.2, 0.5), Color("895940"))
-			k.box(Vector3(0, 1.08, 0.88), Vector3(1.1, 0.4, 0.1), Color("895940"))
-			k.lit().ball(Vector3(0, 0.78, -1.28), Vector3(0.1, 0.1, 0.05), warm, 10, 5)
-			_wheels(k, [Vector3(0, 0.27, -1.0), Vector3(0.6, 0.27, 0.78), Vector3(-0.6, 0.27, 0.78)], 0.27)
 		"car":
 			coupe(k, paint)
 		"tempo":

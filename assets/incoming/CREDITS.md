@@ -1,13 +1,14 @@
-# Test models
+# Meshy models
 
 Generated with [Meshy](https://www.meshy.ai) (free plan) on 18 December 2026, licensed
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit: Meshy AI.
 
-| Original (`raw/`) | Game asset (`assets/models/`) | Changes |
+| Original (`raw/`) | In the game | Changes |
 |---|---|---|
-| `..._commando_hero_Indian_...fbx` | `hero_01_commando` | decimated to 10k tris, scaled to 1.80 m, placeholder colours |
-| `..._street_goon_chunky_...fbx` | `goon_01_street` | decimated to 6k tris, scaled to 1.90 m, placeholder colours |
-| `..._modular_wall_section_of_...glb` | `wall_fort_01` | one of two copies kept, decimated to 20k tris, scaled to 4 m high, placeholder colours |
-| `..._Indian_auto_rickshaw_...glb` | `veh_auto_01` | turned to face -Z, decimated to 5k tris, scaled to 2 m high, placeholder colours |
+| `..._commando_hero_Indian_...fbx` | `assets/characters/commando.scn` | reduced to 10k triangles, scaled to 1.80 m, painted, rigged |
+| `..._street_goon_chunky_...fbx` | `assets/characters/bandana_a/b/c.scn` | reduced to 6k triangles, scaled to 1.90 m, painted three ways, rigged |
+| `..._modular_wall_section_of_...glb` | `assets/models/wall_fort_01.res`, `wall_fort_half.res` | one of two copies kept, reduced to 20k triangles, scaled to 4 m high, painted; also cut in half |
+| `..._Indian_auto_rickshaw_...glb` | `assets/models/veh_auto_01.res` | reduced to 5k triangles, turned, scaled to 2.1 m high, painted |
 
-`decimated/` holds the decimated meshes as OBJ (for Mixamo / Blender). Rebuild with `tools/meshy/meshy.gd`.
+The skeleton and animations on the characters come from Quaternius (CC0).
+`decimated/` holds the reduced meshes as OBJ, facing -Z. Rebuild steps: top of `tools/meshy/meshy.gd`.

@@ -36,7 +36,9 @@ func _ready() -> void:
 	add_child(avatar)
 	avatar.setup(AvatarDefs.HEROES[Game.avatar_id])
 	add_child(GroundLight.blob(Vector2(1.1, 1.1)))
-	avatar.attach("Chest", launcher(), "launcher")
+	var tube := launcher()
+	tube.position += avatar.def.get("grip", Vector3.ZERO)
+	avatar.attach("Chest", tube, "launcher")
 	avatar.play_arms("launcher")
 	_face = yaw
 

@@ -37,6 +37,18 @@ static func _spire(k: MeshKit, p: Vector3, r: float, h: float, col: Color, hi: C
 	k.cyl(p + Vector3(0, h * 1.02 + r * 0.25, 0), r * 0.05, 0.0, r * 0.5, Color("eeaa2b"), Vector3.ZERO, 6)
 
 
+## A length of fort wall: towers at both ends (half: only at -X). Along X, 12.5 m long and 4 m high at size 1.
+static func fort_wall(l: Level, pos: Vector3, yaw := 0.0, size := 1.0, half := false) -> void:
+	var xf := Transform3D(Basis(Vector3.UP, yaw), pos)
+	var n := Props.sculpt("wall_fort_half" if half else "wall_fort_01")
+	n.transform = xf.scaled_local(Vector3.ONE * size)
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # its shade is baked
+	l.add_child(n)
+	_solid(l, xf, Vector3(-2.6 if half else 0.0, 1.7, 0) * size, Vector3(5.4 if half else 10.0, 3.4, 0.8) * size)
+	for s in ([-1] if half else [-1, 1]):
+		_solid(l, xf, Vector3(5.18 * s, 1.85, 0) * size, Vector3(2.1, 3.7, 2.0) * size)
+
+
 ## Aga Khan Palace: cream arcades, Italian arches, red tile roofs, a stepped centre tower.
 ## Front is +Z, 26 m wide.
 static func palace(l: Level, xf: Transform3D) -> void:

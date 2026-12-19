@@ -1,33 +1,41 @@
 extends SceneTree
-## Meshy test models -> game-ready toon assets. No Blender needed:
-##   godot --headless --path . -s res://tools/meshy/meshy.gd -- export <work dir>
-##   python3 tools/meshy/decimate.py <work dir>        (needs: pip install fast-simplification)
-##   godot --headless --path . -s res://tools/meshy/meshy.gd -- build <work dir>
-## Originals stay in assets/incoming/raw/. Decimated OBJs (Mixamo/Blender) go to assets/incoming/decimated/,
-## game assets to assets/models/. Everything faces -Z, 1 unit = 1 m, pivot at the bottom centre.
+## Meshy sculpts -> game assets. No Blender needed:
+##   godot --headless --path . -s res://tools/meshy/meshy.gd -- export <work>
+##   python3 tools/meshy/decimate.py <work>
+##   godot --headless --path . -s res://tools/meshy/meshy.gd -- unwrap <work>
+##   python3 tools/meshy/paint.py <work>          (pip install fast-simplification numpy scipy pillow)
+##   godot --headless --path . -s res://tools/meshy/meshy.gd -- build <work>
+## Originals stay in assets/incoming/raw/, decimated OBJs in assets/incoming/decimated/. Props go to
+## assets/models/, rigged characters to assets/characters/ (see rig.gd). 1 unit = 1 m, facing -Z.
 
 const RAW := "res://assets/incoming/raw/"
 const DECIMATED := "res://assets/incoming/decimated/"
 const OUT := "res://assets/models/"
 
 ## src: part of the Meshy file name. tris: decimation target. turn: degrees about Y to face -Z.
-## height: metres after scaling. keep_z: Meshy put two copies of the wall in one file; keep the z < 0 one.
+## height: metres. keep_z: Meshy put two copies of the wall in one file; keep the z < 0 one.
 const MODELS := {
-	"hero_01_commando": {"src": "commando_hero", "tris": 10000, "turn": 0.0, "height": 1.80, "body": "capsule", "radius": 0.30, "mat": "character"},
-	"goon_01_street": {"src": "street_goon", "tris": 6000, "turn": 0.0, "height": 1.90, "body": "capsule", "radius": 0.40, "mat": "character"},
-	"wall_fort_01": {"src": "wall_section", "tris": 20000, "turn": 0.0, "height": 4.0, "body": "box", "mat": "wall", "keep_z": -1},
-	"veh_auto_01": {"src": "auto_rickshaw", "tris": 5000, "turn": -90.0, "height": 2.0, "body": "box", "mat": "prop"},
+	"hero_01_commando": {"src": "commando_hero", "tris": 10000, "turn": 180.0, "height": 1.80, "rig": ["commando"]},
+	"goon_01_street": {"src": "street_goon", "tris": 6000, "turn": 180.0, "height": 1.90, "rig": ["bandana_a", "bandana_b", "bandana_c"]},
+	"wall_fort_01": {"src": "wall_section", "tris": 20000, "turn": 0.0, "height": 4.0, "keep_z": -1},
+	"veh_auto_01": {"src": "auto_rickshaw", "tris": 5000, "turn": -90.0, "height": 2.1},
 }
 
 
-func _init() -> void:
+func _initialize() -> void:
+	await process_frame  # the rig needs a live tree
 	var args := OS.get_cmdline_user_args()
 	if args.size() < 2:
-		push_error("usage: -- export|build <work dir>")
+		push_error("usage: -- export|unwrap|build <work dir>")
 	elif args[0] == "export":
 		_export(args[1])
+	elif args[0] == "unwrap":
+		for id in MODELS:
+			_unwrap(args[1], id)
 	elif args[0] == "build":
-		_build(args[1])
+		for id in MODELS:
+			if args.size() < 3 or id in args:
+				_build(args[1], id)
 	quit()
 
 
@@ -82,198 +90,140 @@ func _export_one(path: String, id: String, work: String) -> void:
 	print("%s: %d tris from %s" % [id, faces.size() / 3, path.get_file()])
 
 
-# --- build: decimated OBJ -> oriented, scaled, coloured mesh + scene ----------------------------
+# --- unwrap: one UV atlas per decimated mesh (Godot's lightmapper carries xatlas) ----------------
 
-func _build(work: String) -> void:
-	DirAccess.make_dir_recursive_absolute(OUT)
-	DirAccess.make_dir_recursive_absolute(DECIMATED)
-	var mats := {"character": _toon(0.55, 0.014), "prop": _toon(0.35, 0.022), "wall": _toon(0.0, 0.022)}
-	for k in mats:
-		ResourceSaver.save(mats[k], OUT + "toon_%s.tres" % k)
-		mats[k] = load(OUT + "toon_%s.tres" % k)
-	for id in MODELS:
-		var path := work.path_join(id + ".obj")
-		if FileAccess.file_exists(path):
-			_build_one(id, path, mats[MODELS[id].mat])
-
-
-func _build_one(id: String, path: String, mat: Material) -> void:
-	var d: Dictionary = MODELS[id]
-	var V := PackedVector3Array()
-	var F := PackedInt32Array()
-	for l in FileAccess.get_file_as_string(path).split("\n"):
-		var p := l.split(" ", false)
-		if p.size() == 4 and p[0] == "v":
-			V.append(Vector3(p[1].to_float(), p[2].to_float(), p[3].to_float()))
-		elif p.size() == 4 and p[0] == "f":
-			F.append_array([p[1].to_int() - 1, p[2].to_int() - 1, p[3].to_int() - 1])
-	# Turn to face -Z, scale to real height, pivot at the bottom centre.
-	var b := Basis(Vector3.UP, deg_to_rad(d.turn))
-	var box := AABB(b * V[0], Vector3.ZERO)
-	for v in V:
-		box = box.expand(b * v)
-	var s: float = d.height / box.size.y
-	var shift := -Vector3(box.get_center().x, box.position.y, box.get_center().z)
-	for i in V.size():
-		V[i] = (b * V[i] + shift) * s
-	# Outward = counter-clockwise; Godot draws clockwise front faces, so flip on output.
-	var vol := 0.0
-	for t in range(0, F.size(), 3):
-		vol += V[F[t]].dot(V[F[t + 1]].cross(V[F[t + 2]]))
-	if vol < 0.0:
-		for t in range(0, F.size(), 3):
-			var x := F[t + 1]
-			F[t + 1] = F[t + 2]
-			F[t + 2] = x
-	# Smooth, area-weighted normals: toon steps stay clean and the inverted-hull outline stays closed.
-	var N := PackedVector3Array()
-	N.resize(V.size())
-	for t in range(0, F.size(), 3):
-		var n := (V[F[t + 1]] - V[F[t]]).cross(V[F[t + 2]] - V[F[t]])
-		for k in 3:
-			N[F[t + k]] += n
-	for i in N.size():
-		N[i] = N[i].normalized()
-	# One colour per triangle, from its centre: crisp toon borders instead of smears across big
-	# triangles. A vertex is split only where colours meet; it keeps its smooth normal.
-	var paint := "_paint_" + id.substr(0, id.find("_"))
-	var V2 := PackedVector3Array()
-	var N2 := PackedVector3Array()
-	var C := PackedColorArray()
-	var split := {}
-	var I := PackedInt32Array()
-	for t in range(0, F.size(), 3):
-		var mid := (V[F[t]] + V[F[t + 1]] + V[F[t + 2]]) / 3.0
-		var nrm := (N[F[t]] + N[F[t + 1]] + N[F[t + 2]]).normalized()
-		var col: Color = call(paint, mid / d.height, nrm)
-		for k in [0, 2, 1]:
-			var key := [F[t + k], col]
-			if not split.has(key):
-				split[key] = V2.size()
-				V2.append(V[F[t + k]])
-				N2.append(N[F[t + k]])
-				C.append(col)
-			I.append(split[key])
+func _unwrap(work: String, id: String) -> void:
+	var m := _read(work.path_join(id + ".obj"))
+	var area := 0.0
+	for t in range(0, m.i.size(), 3):
+		area += (m.v[m.i[t + 1]] - m.v[m.i[t]]).cross(m.v[m.i[t + 2]] - m.v[m.i[t]]).length() * 0.5
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
-	a[Mesh.ARRAY_VERTEX] = V2
-	a[Mesh.ARRAY_NORMAL] = N2
-	a[Mesh.ARRAY_COLOR] = C
-	a[Mesh.ARRAY_INDEX] = I
+	a[Mesh.ARRAY_VERTEX] = m.v
+	a[Mesh.ARRAY_NORMAL] = _smooth(m.v, m.i)
+	a[Mesh.ARRAY_INDEX] = m.i
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	mesh.surface_set_material(0, mat)
+	var err := mesh.lightmap_unwrap(Transform3D.IDENTITY, sqrt(area / 0.6) / 1024.0)
+	a = mesh.surface_get_arrays(0)
+	var sb := PackedStringArray()
+	for v: Vector3 in a[Mesh.ARRAY_VERTEX]:
+		sb.append("v %.6f %.6f %.6f" % [v.x, v.y, v.z])
+	for u: Vector2 in a[Mesh.ARRAY_TEX_UV2]:
+		sb.append("vt %.6f %.6f" % [u.x, u.y])
+	var I: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for t in range(0, I.size(), 3):
+		sb.append("f %d/%d %d/%d %d/%d" % [I[t] + 1, I[t] + 1, I[t + 1] + 1, I[t + 1] + 1, I[t + 2] + 1, I[t + 2] + 1])
+	FileAccess.open(work.path_join(id + "_uv.obj"), FileAccess.WRITE).store_string("\n".join(sb) + "\n")
+	print("%s: unwrap %s, atlas %s, %d tris" % [id, error_string(err), mesh.lightmap_size_hint, I.size() / 3])
+
+
+# --- build: painted mesh -> props with collision-free scenes, or rigged characters ----------------
+
+func _build(work: String, id: String) -> void:
+	for dir in [OUT, DECIMATED]:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	var d: Dictionary = MODELS[id]
+	var m := _read(work.path_join(id + "_uv.obj"))
+	var raw: PackedVector3Array = m.v.duplicate()
+	var turn := Basis(Vector3.UP, deg_to_rad(d.turn))
+	var box := AABB(m.v[0], Vector3.ZERO)
+	for v in m.v:
+		box = box.expand(v)
+	var s: float = d.height / box.size.y
+	var base := Vector3(box.get_center().x, box.position.y, box.get_center().z)
+	if d.has("rig"):  # the skeleton is centred on x = z = 0, so the body must be too
+		base = Vector3(0, box.position.y, 0)
+	for i in m.v.size():
+		m.v[i] = turn * (m.v[i] - base) * s
+	m.n = _smooth(m.v, m.i)
+	_write_obj(ProjectSettings.globalize_path(DECIMATED + id + ".obj"), m.v, m.i, m.n)
+	if d.has("rig"):
+		var rig: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(work.path_join(id + ".json")))
+		for k in d.rig.size():
+			var skin: String = "" if d.rig.size() == 1 else "_" + "abc"[k]
+			MeshyRig.bake(d.rig[k], d.height, m, rig, _texture(work.path_join(id + skin + ".png"), d.rig[k]))
+		return
+	var tex := _texture(work.path_join(id + ".png"), id)
+	_prop(id, m, tex)
+	if id == "wall_fort_01":  # half a wall: one tower and its curtain, the open end goes into a building
+		var half := PackedInt32Array()
+		for t in range(0, m.i.size(), 3):
+			if m.v[m.i[t]].x + m.v[m.i[t + 1]].x + m.v[m.i[t + 2]].x < 0.0:
+				half.append_array(m.i.slice(t, t + 3))
+		m.i = half
+		_prop("wall_fort_half", m, tex)
+
+
+func _prop(id: String, m: Dictionary, tex: String) -> void:
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	var keep := {}
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var U := PackedVector2Array()
+	var I := PackedInt32Array()
+	for i in m.i:
+		if not keep.has(i):
+			keep[i] = V.size()
+			V.append(m.v[i])
+			N.append(m.n[i])
+			U.append(m.uv[i])
+		I.append(keep[i])
+	a[Mesh.ARRAY_VERTEX] = V
+	a[Mesh.ARRAY_NORMAL] = N
+	a[Mesh.ARRAY_TEX_UV] = U
+	a[Mesh.ARRAY_INDEX] = I
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a)
+	im.generate_lods(60.0, 25.0, [])
+	var mesh := im.get_mesh()
 	mesh.resource_name = id
-	ResourceSaver.save(mesh, OUT + id + ".res")
-	mesh = load(OUT + id + ".res")
-	_write_obj(ProjectSettings.globalize_path(DECIMATED + id + ".obj"), V, F, N)
-	_save_scene(id, d, mesh)
-	var sz := mesh.get_aabb().size
-	print("%s: %d tris, %.2f x %.2f x %.2f m (w x h x d)" % [id, I.size() / 3, sz.x, sz.y, sz.z])
+	mesh.set_meta("paint", tex)
+	ResourceSaver.save(mesh, OUT + id + ".res", ResourceSaver.FLAG_COMPRESS)
+	var lods := []
+	for l in im.get_surface_lod_count(0):
+		lods.append(im.get_surface_lod_indices(0, l).size() / 3)
+	print("%s: %d tris, lods %s, %s m" % [id, I.size() / 3, lods, mesh.get_aabb().size.snapped(Vector3.ONE * 0.01)])
 
 
-func _save_scene(id: String, d: Dictionary, mesh: ArrayMesh) -> void:
-	var body: PhysicsBody3D = CharacterBody3D.new() if d.body == "capsule" else StaticBody3D.new()
-	body.name = id
-	var mi := MeshInstance3D.new()
-	mi.name = "Mesh"
-	mi.mesh = mesh
-	body.add_child(mi)
-	var cs := CollisionShape3D.new()
-	cs.name = "Collision"
-	var box := mesh.get_aabb()
-	if d.body == "capsule":
-		var c := CapsuleShape3D.new()
-		c.radius = d.radius
-		c.height = box.size.y
-		cs.shape = c
-		cs.position.y = box.size.y * 0.5
-	else:
-		var bs := BoxShape3D.new()
-		bs.size = box.size
-		cs.shape = bs
-		cs.position = box.get_center()
-	body.add_child(cs)
-	mi.owner = body
-	cs.owner = body
-	var ps := PackedScene.new()
-	ps.pack(body)
-	ResourceSaver.save(ps, OUT + id + ".tscn")
-	body.free()
+## Copies the painted PNG next to the models. The .import stub asks for mipmaps; the editor (or
+## godot --import) fills in the rest. Meshes only remember the path, see MeshKit.painted.
+func _texture(png: String, id: String) -> String:
+	var path := OUT + id + ".png"
+	DirAccess.copy_absolute(png, ProjectSettings.globalize_path(path))
+	if not FileAccess.file_exists(path + ".import"):
+		FileAccess.open(path + ".import", FileAccess.WRITE).store_string('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=0\nmipmaps/generate=true\ndetect_3d/compress_to=0\n')
+	return path
 
 
-func _toon(rim: float, outline: float) -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/surface.gdshader")
-	m.set_shader_parameter("rim", rim)
-	var o := ShaderMaterial.new()
-	o.shader = load("res://shaders/outline.gdshader")
-	o.set_shader_parameter("width", outline)
-	o.set_shader_parameter("smooth_tangent", false)  # normals are already smooth
-	o.set_shader_parameter("ink", Color(0.08, 0.07, 0.16))  # headless save would write null
-	m.next_pass = o
+func _read(path: String) -> Dictionary:
+	var m := {"v": PackedVector3Array(), "uv": PackedVector2Array(), "i": PackedInt32Array()}
+	for l in FileAccess.get_file_as_string(path).split("\n"):
+		var p := l.split(" ", false)
+		if p.is_empty():
+			continue
+		match p[0]:
+			"v": m.v.append(Vector3(p[1].to_float(), p[2].to_float(), p[3].to_float()))
+			"vt": m.uv.append(Vector2(p[1].to_float(), p[2].to_float()))
+			"f":
+				for k in [1, 2, 3]:
+					m.i.append(p[k].get_slice("/", 0).to_int() - 1)
 	return m
 
 
-# --- placeholder palette: bands by height (h = 0 feet .. 1 top), |x| and z in model heights -------
-# Alpha is the finish the toon shader reads: 1 matte, 0.5 gloss.
-
-func _paint_hero(p: Vector3, _n: Vector3) -> Color:
-	var h := p.y
-	var ax := absf(p.x)
-	if h < 0.065:
-		return Color("3b2a20")  # boots
-	if ax > 0.17 and h > 0.26 and h < 0.80:
-		return Color("c68a5e") if h < 0.66 else Color("4f5e34")  # forearms and hands, sleeves
-	if h < 0.46:
-		return Color("6b7a44")  # trousers
-	if h < 0.53 and ax < 0.19:
-		return Color("8a6f45")  # belt pouches
-	if h < 0.79:
-		return Color("3f4c2a")  # vest
-	if h > 0.935 or (h > 0.86 and p.z > 0.03):
-		return Color("1d1a1a")  # hair
-	return Color("c68a5e")  # face and neck
-
-
-func _paint_goon(p: Vector3, _n: Vector3) -> Color:
-	var h := p.y
-	var ax := absf(p.x)
-	if h < 0.06:
-		return Color("2a2a2a")  # shoes
-	if ax > 0.22 and h > 0.15 and h < 0.80:
-		return Color("a86b45")  # bare arms
-	if h < 0.40:
-		return Color("3b5b8c")  # jeans
-	if h < 0.45:
-		return Color("2a2a2a")  # belt
-	if h < 0.78:
-		return Color("b8323a") if ax < 0.09 and p.z < 0.0 else Color("2e2a2e")  # tee under an open vest
-	if h > 0.91:
-		return Color("1a1414")  # hair
-	return Color("a86b45")
-
-
-func _paint_wall(p: Vector3, _n: Vector3) -> Color:
-	var h := p.y
-	if h > 0.97:
-		return Color("ff8a1e")  # saffron flag tips
-	if h < 0.08:
-		return Color("8c6a48")  # plinth
-	if h > 0.74:
-		return Color("e0b277")  # battlements
-	return Color("c9955a")  # sandstone
-
-
-func _paint_veh(p: Vector3, n: Vector3) -> Color:
-	var h := p.y
-	if h < 0.17:
-		return Color("26242c")  # tyres and floor pan
-	if h > 0.70:
-		return Color("ffd21f")  # canopy
-	if n.y > 0.75 and h < 0.45:
-		return Color("3a3440")  # seat and floor
-	return Color(Color("2f9a4c"), 0.5)  # glossy green body
+## Area-weighted normals, shared across UV seams so the outline hull stays closed.
+## Triangles are clockwise here, as Godot draws them.
+static func _smooth(V: PackedVector3Array, F: PackedInt32Array) -> PackedVector3Array:
+	var sum := {}
+	for t in range(0, F.size(), 3):
+		var n := (V[F[t + 2]] - V[F[t]]).cross(V[F[t + 1]] - V[F[t]])
+		for k in 3:
+			sum[V[F[t + k]]] = sum.get(V[F[t + k]], Vector3.ZERO) + n
+	var N := PackedVector3Array()
+	for v in V:
+		N.append(sum.get(v, Vector3.UP).normalized())
+	return N
 
 
 func _write_obj(path: String, V: PackedVector3Array, F: PackedInt32Array, N: PackedVector3Array) -> void:

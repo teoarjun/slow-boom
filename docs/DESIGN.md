@@ -17,6 +17,7 @@
 - **Stars:** 2 / 4 / 6 goons with one missile = 1 / 2 / 3 stars. Level stars = average goons per missile (they go up at 2.5 and 4).
 - **Slow motion:** flight 0.3x, explosion from 0.14x to 0.38x. When the meter is empty, flight is 0.75x.
 - **New avatar:** add a dictionary to `AvatarDefs.HEROES` (body, colours, turban, beard...), then run `tests/bake.tscn`. Skeleton and animations stay the same.
+- **New sculpted model (Meshy or similar):** put the raw file in `assets/incoming/raw/` and follow the steps at the top of `tools/meshy/meshy.gd`. `paint.py` finds the parts along the sculpted creases and paints them, `rig.gd` fits the shared skeleton and clips. New colours for a goon are one line in `paint.py`.
 - **Multiplayer later:** `Engine.time_scale` slows everyone, so each object would then need its own time. Explosions already go through one place (`Level.blast`).
 - **Renderer:** Mobile (Vulkan), 1920x1080 base. UI sizes are in 1280x720 units (`stretch/scale` 1.5).
 - **Language:** all text is English. Strings sit directly in the scripts; there is no translation table yet.

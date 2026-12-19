@@ -30,7 +30,7 @@ func setup(d: Dictionary) -> void:
 	add_child(_model)
 	skel = _model.get_node("Skel")
 	body = skel.get_node("Body")
-	body.material_override = MeshKit.material(true)
+	body.material_override = MeshKit.painted(body.mesh, 0.4, 0.012) if body.mesh.has_meta("paint") else MeshKit.material(true)
 	if _graph == null:
 		_graph = _build_graph(skel)
 	tree = AnimationTree.new()

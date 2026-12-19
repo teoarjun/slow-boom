@@ -139,3 +139,11 @@ static func _pots(k: MeshKit) -> void:
 	k.box(Vector3(0.35, 0.28, 0), Vector3(0.46, 0.56, 0.46), Color("e0553d"), Vector3.ZERO, Vector2(1.15, 1.15))
 	k.box(Vector3(0.35, 0.3, 0.25), Vector3(0.2, 0.2, 0.03), Color("ffd23f"), Vector3(0, 0, PI / 4))
 	k.ball(Vector3(0.35, 0.85, 0), Vector3(0.36, 0.36, 0.36), LEAF, 9, 6)
+
+
+## A painted Meshy sculpt from assets/models (see tools/meshy).
+static func sculpt(id: String, line := 0.016) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	n.mesh = load("res://assets/models/%s.res" % id)
+	n.material_override = MeshKit.painted(n.mesh, 0.0, line)
+	return n

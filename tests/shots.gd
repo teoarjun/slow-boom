@@ -4,6 +4,7 @@ extends Node
 
 func _ready() -> void:
 	Game.testing = true
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # hidden windows are throttled otherwise
 	var out := "/tmp"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
@@ -11,7 +12,7 @@ func _ready() -> void:
 		if a.begins_with("--q="):
 			Game.quality = int(a.trim_prefix("--q="))
 	var spots := [
-		[0, "start", Vector3(0, 0.1, 10), 0.0, -0.05], [0, "goons", Vector3(0, 0.1, -19), 0.0, -0.1], [0, "palace", Vector3(3, 0.1, -88), 0.6, 0.05], [0, "gate", Vector3(0, 0.1, -121), 0.0, 0.08],
+		[0, "start", Vector3(0, 0.1, 10), 0.0, -0.05], [0, "goons", Vector3(0, 0.1, -19), 0.0, -0.1], [0, "wall", Vector3(0, 0.1, -60), 0.0, -0.02], [0, "palace", Vector3(3, 0.1, -88), 0.6, 0.05], [0, "gate", Vector3(0, 0.1, -121), 0.0, 0.08],
 		[1, "start", Vector3(0, 0.1, 10), 0.0, -0.05], [1, "chhatri", Vector3(0, 0.1, -58), 0.0, 0.18], [1, "mandapa", Vector3(40, 0.1, -64), -0.15, 0.0], [1, "temple", Vector3(58, 0.1, -67), -PI / 2, 0.05],
 		[2, "start", Vector3(0, 0.1, 12), 0.0, -0.05], [2, "bomb", Vector3(3, 0.1, -42), 0.2, 0.0], [2, "plane", Vector3(-12, 0.1, -20), 0.9, 0.05]]
 	var main: Main = load("res://main.tscn").instantiate()
@@ -26,6 +27,7 @@ func _ready() -> void:
 	if "--menu" in OS.get_cmdline_user_args():
 		get_tree().quit()
 		return
+	Game.avatar_id = 0
 	main.queue_free()
 	var l: Level
 	for s in spots:

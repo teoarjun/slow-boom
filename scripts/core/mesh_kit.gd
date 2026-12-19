@@ -67,6 +67,20 @@ static func inked() -> ShaderMaterial:
 	return _mats["inked"]
 
 
+## Toon material for a sculpted mesh (tools/meshy): the path of its painted texture rides along as metadata.
+static func painted(mesh: Mesh, rim: float, line: float) -> ShaderMaterial:
+	var tex: String = mesh.get_meta("paint")
+	var id := "painted:" + tex
+	if not _mats.has(id):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/painted.gdshader")
+		m.set_shader_parameter("paint", load(tex))
+		m.set_shader_parameter("rim", rim)
+		m.next_pass = outline(line, false)
+		_mats[id] = m
+	return _mats[id]
+
+
 static func outline(width: float, from_mesh_kit := true) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/outline.gdshader")

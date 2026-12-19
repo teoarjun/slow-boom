@@ -1,9 +1,9 @@
-"""Quadric decimation to an exact triangle count (Blender-free stand-in for its Decimate modifier).
+"""Quadric decimation to an exact triangle count (stands in for Blender's Decimate modifier).
 
     python3 tools/meshy/decimate.py <work dir>
 
 Reads <work dir>/targets.txt ("name tris" lines) and <name>_raw.obj, writes <name>.obj.
-Needs: pip install fast-simplification  (meshoptimizer-style quadric collapse, keeps the silhouette).
+Needs: pip install fast-simplification
 """
 import sys
 
