@@ -4,8 +4,10 @@ class_name AvatarDefs
 ## body: file in assets/source/quaternius.  colours: material name -> hex.
 ## Optional: jacket (long sleeves over the skin), shirt (open front), hair_long, turban, beard,
 ## cap, hide (mesh names to drop), head (scale), wide, iris, eye (the material its eyes use).
+## Painted models: glb (already bound to the Quaternius skeleton), textured, texture, reach (arm-pose scale).
 
 const HEROES: Array[Dictionary] = [
+	{"id": "commando", "name": "कमांडो", "role": "स्लो-बूम कमांडो", "glb": "res://assets/source/commando/commando.glb", "textured": true, "texture": "res://assets/characters/commando_albedo.png", "reach": 0.83, "outline": 0.018},
 	{"id": "meera", "name": "मीरा", "role": "फ़ील्ड एजेंट", "body": "blonde", "colours": {"White": "f6e7c8", "Orange": "34406e", "Grey": "ffffff", "Hair_Blond": "ffc83d", "Hair_Brown": "c98a2b", "Skin": "f2a878"}, "eye": "Brown", "iris": "1fa6a0", "jacket": "f2d79c", "shirt": "2d3050", "hair_long": "ffc83d", "trim": "2fe0d0"},
 	{"id": "veer", "name": "वीर", "role": "विस्फोटक विशेषज्ञ", "body": "adventurer", "colours": {"LightGreen": "ff8a2b", "Green": "e0641a", "Brown2": "2f5fa8", "Brown": "ffd23f", "Skin": "d99058", "Hair": "3a2420", "Eyebrows": "3a2420", "Grey": "ffffff", "Black": "37406b"}},
 	{"id": "tara", "name": "तारा", "role": "ड्रोन पायलट", "body": "punk_f", "colours": {"Pink": "ff3f9a", "Black": "3b2f6b", "Grey": "ffe14a", "Skin": "c97f4e", "Hair_Brown": "5a2a1e"}, "eye": "Brown", "iris": "7a35c9"},

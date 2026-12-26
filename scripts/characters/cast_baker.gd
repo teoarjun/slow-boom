@@ -18,12 +18,13 @@ const POSES := {
 const ARM := ["Shoulder.", "UpperArm.", "LowerArm.", "Wrist."]
 
 static var _poses := {}
+static var _reach_scale := 1.0  ## shorter bodies (d.reach) scale the wrist targets
 
 
 static func bake(d: Dictionary) -> int:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	doc.append_from_file("res://assets/source/quaternius/%s.glb" % d.body, state)
+	doc.append_from_file(d.get("glb", "res://assets/source/quaternius/%s.glb" % d.get("body", "")), state)
 	var src := doc.generate_scene(state)
 	var tree: SceneTree = Engine.get_main_loop()
 	tree.root.add_child(src)
@@ -42,13 +43,22 @@ static func bake(d: Dictionary) -> int:
 		skel.set_bone_parent(i, old.get_bone_parent(i))
 		skel.set_bone_rest(i, old.get_bone_rest(i))
 	skel.reset_bone_poses()
-	_mesh(d, old, skel, root)
+	if d.get("textured", false):
+		# rebuilt rigs keep the rest pose where it was authored: put its soles back on the origin
+		var g := skel.transform * skel.get_bone_global_rest(skel.find_bone("Root")).origin
+		skel.transform.origin -= g
+		skel.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO) * skel.transform  # Blender re-export arrives turned round
+	if d.get("textured", false):
+		_mesh_textured(d, old, skel, root)
+	else:
+		_mesh(d, old, skel, root)
 	var player: AnimationPlayer = src.find_children("*", "AnimationPlayer", true, false)[0]
 	var lib := AnimationLibrary.new()
 	for c: String in CLIPS:
 		lib.add_animation(CLIPS[c], _retarget(player.get_animation("CharacterArmature|" + c), c in ["Idle", "Run", "Wave"]))
 	tree.root.add_child(root)
 	_jump(lib)
+	_reach_scale = d.get("reach", 1.0)
 	_arm_poses(skel, lib, player.get_animation("CharacterArmature|Idle_Gun"))
 	tree.root.remove_child(root)
 	root.set_meta("poses", _poses.duplicate())
@@ -102,7 +112,7 @@ static func _arm_poses(skel: Skeleton3D, lib: AnimationLibrary, grip: Animation)
 		var p: Dictionary = POSES[id]
 		for s in ["R", "L"]:
 			if p.has(s):
-				_reach(skel, s, p[s], p.has("out"))
+				_reach(skel, s, p[s] * _reach_scale, p.has("out"))
 		if p.get("fist", false):
 			for t in grip.get_track_count():
 				var b := skel.find_bone(grip.track_get_path(t).get_concatenated_subnames())
@@ -429,3 +439,87 @@ static func _extras(d: Dictionary, old: Skeleton3D, tris: Array, neck: Vector3) 
 	if k.is_empty():
 		return
 	_bind(k, old, tris)
+
+
+## Painted models (d.textured): keep the model's own UVs and texture, no recolouring. The GLB is
+## already bound to the Quaternius skeleton, so only the vertices move into skeleton rest space.
+static func _mesh_textured(d: Dictionary, old: Skeleton3D, skel: Skeleton3D, root: Node3D) -> void:
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var UV := PackedVector2Array()
+	var B := PackedInt32Array()
+	var W := PackedFloat32Array()
+	var I := PackedInt32Array()
+	var CC := PackedColorArray()
+	for mi: MeshInstance3D in old.find_children("*", "MeshInstance3D", true, false):
+		if mi.skin == null:
+			continue
+		var bone := PackedInt32Array()
+		for i in mi.skin.get_bind_count():
+			bone.append(old.find_bone(mi.skin.get_bind_name(i)) if mi.skin.get_bind_name(i) != "" else mi.skin.get_bind_bone(i))
+		for s in mi.mesh.get_surface_count():
+			var arr := mi.mesh.surface_get_arrays(s)
+			var base := V.size()
+			var per: int = arr[Mesh.ARRAY_BONES].size() / arr[Mesh.ARRAY_VERTEX].size()
+			for v in arr[Mesh.ARRAY_VERTEX].size():
+				var p := Vector3.ZERO
+				var n := Vector3.ZERO
+				var bs := []
+				var ws := []
+				for q in per:
+					var w: float = arr[Mesh.ARRAY_WEIGHTS][v * per + q]
+					var bi: int = arr[Mesh.ARRAY_BONES][v * per + q]
+					bs.append(bone[bi])
+					ws.append(w)
+					if w > 0.0:
+						var m := old.get_bone_global_rest(bone[bi]) * mi.skin.get_bind_pose(bi)
+						p += m * arr[Mesh.ARRAY_VERTEX][v] * w
+						n += m.basis * arr[Mesh.ARRAY_NORMAL][v] * w
+				V.append(p)
+				N.append(n.normalized())
+				UV.append(arr[Mesh.ARRAY_TEX_UV][v])
+				CC.append(arr[Mesh.ARRAY_COLOR][v] if arr[Mesh.ARRAY_COLOR] != null else Color.WHITE)
+				for q in 4:
+					B.append(bs[q] if q < bs.size() else 0)
+					W.append(ws[q] if q < ws.size() else 0.0)
+			for i in arr[Mesh.ARRAY_INDEX]:
+				I.append(base + i)
+	# smooth normals welded by position go in TANGENT for the outline, like MeshKit does
+	var unit := 1.0 / old.global_transform.basis.get_scale().x
+	var sum := {}
+	for i in V.size():
+		var k := Vector3i((V[i] / unit * 4000.0).round())
+		sum[k] = sum.get(k, Vector3.ZERO) + N[i]
+	var T := PackedFloat32Array()
+	var C := PackedColorArray()
+	for i in V.size():
+		var sn: Vector3 = sum[Vector3i((V[i] / unit * 4000.0).round())].normalized()
+		T.append_array([sn.x, sn.y, sn.z, 1.0])
+		C.append(CC[i])
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = V
+	a[Mesh.ARRAY_NORMAL] = N
+	a[Mesh.ARRAY_TANGENT] = T
+	a[Mesh.ARRAY_COLOR] = C
+	a[Mesh.ARRAY_TEX_UV] = UV
+	a[Mesh.ARRAY_BONES] = B
+	a[Mesh.ARRAY_WEIGHTS] = W
+	a[Mesh.ARRAY_INDEX] = I
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a)
+	im.generate_lods(60.0, 25.0, [])
+	var mesh := im.get_mesh()
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/surface_char.gdshader")
+	mat.set_shader_parameter("albedo_tex", load(d.texture))
+	mat.next_pass = MeshKit.outline(d.get("outline", 0.014))
+	mesh.surface_set_material(0, mat)
+	var body := MeshInstance3D.new()
+	body.name = "Body"
+	body.mesh = mesh
+	body.skin = skel.create_skin_from_rest_transforms()
+	body.skeleton = NodePath("..")
+	skel.add_child(body)
+	body.owner = root
+	print("%s: %d verts, %d tris (textured)" % [d.id, V.size(), I.size() / 3])

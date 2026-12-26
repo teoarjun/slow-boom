@@ -30,7 +30,8 @@ func setup(d: Dictionary) -> void:
 	add_child(_model)
 	skel = _model.get_node("Skel")
 	body = skel.get_node("Body")
-	body.material_override = MeshKit.material(true)
+	if not d.get("textured", false):  # painted models bring their own toon material
+		body.material_override = MeshKit.material(true)
 	if _graph == null:
 		_graph = _build_graph(skel)
 	tree = AnimationTree.new()
