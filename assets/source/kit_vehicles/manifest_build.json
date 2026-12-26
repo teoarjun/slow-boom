@@ -1,0 +1,679 @@
+[
+ {
+  "id": "rickshaw",
+  "file": "rickshaw.glb",
+  "replaces": "Vehicle.KINDS.rickshaw",
+  "dims_m": [
+   1.505,
+   1.794,
+   2.68
+  ],
+  "target_m": [
+   1.5,
+   1.8,
+   2.6
+  ],
+  "tris": 1888,
+  "budget": 2500,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [
+   "ff00ff"
+  ],
+  "notes": "3-wheel auto, canvas hood fixed yellow ffc928, open sides, seats 895940. Body tub = ff00ff: pass a dark green/black (e.g. 22b07d or 2b2d4a) for the classic Pune look; the game's default paint e8344e makes it red.",
+  "palette": [
+   "2b2d4a@1.0",
+   "979fac@0.5",
+   "ff00ff@0.5",
+   "895940@1.0",
+   "2b2d4a@0.5",
+   "3a4766@0.5",
+   "ffc928@1.0",
+   "e0a91f@1.0",
+   "fff3c4@0.0",
+   "ff9f1c@0.0",
+   "ff3c2e@0.0",
+   "fff4dc@1.0"
+  ]
+ },
+ {
+  "id": "rickshaw_burnt",
+  "file": "rickshaw_burnt.glb",
+  "replaces": "Vehicle.KINDS.rickshaw (burnt swap after blast)",
+  "dims_m": [
+   1.505,
+   1.737,
+   2.68
+  ],
+  "target_m": [
+   1.5,
+   1.8,
+   2.6
+  ],
+  "tris": 1860,
+  "budget": 2500,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [],
+  "notes": "3-wheel auto, canvas hood fixed yellow ffc928, open sides, seats 895940. Body tub = ff00ff: pass a dark green/black (e.g. 22b07d or 2b2d4a) for the classic Pune look; the game's default paint e8344e makes it red. Burnt: charred colours, glass shattered (shards, alpha .5), lamps dead, body sagged ~3%, no tint marker.",
+  "palette": [
+   "1d1c21@1.0",
+   "474444@1.0",
+   "5c5856@1.0",
+   "5a5552@1.0",
+   "4a3a31@1.0",
+   "2f2a2a@1.0",
+   "3a312d@1.0",
+   "464140@1.0",
+   "3a3738@1.0",
+   "433f3e@1.0",
+   "504b4a@1.0",
+   "35302f@1.0",
+   "8796a8@0.5",
+   "635b55@1.0",
+   "4c4847@1.0",
+   "524e4c@1.0",
+   "504b4b@1.0",
+   "635e5b@1.0",
+   "555150@1.0",
+   "494647@1.0",
+   "655e57@1.0",
+   "2a2627@1.0",
+   "6d6865@1.0"
+  ]
+ },
+ {
+  "id": "car",
+  "file": "car.glb",
+  "replaces": "Vehicle.KINDS.car",
+  "dims_m": [
+   1.9,
+   1.51,
+   4.004
+  ],
+  "target_m": [
+   1.9,
+   1.5,
+   4.0
+  ],
+  "tris": 2148,
+  "budget": 2500,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [
+   "ff00ff"
+  ],
+  "notes": "Compact tall-boy hatchback, real wheel arches, pillars sit on the glass, wipers, mirrors, blank plates.",
+  "palette": [
+   "ff00ff@0.5",
+   "3a4766@0.5",
+   "2b2d4a@1.0",
+   "3d4060@0.5",
+   "fff3c4@0.0",
+   "ff9f1c@0.0",
+   "ff3c2e@0.0",
+   "979fac@0.5",
+   "2b2d4a@0.5",
+   "3d4060@1.0",
+   "fff4dc@1.0"
+  ]
+ },
+ {
+  "id": "car_burnt",
+  "file": "car_burnt.glb",
+  "replaces": "Vehicle.KINDS.car (burnt swap after blast)",
+  "dims_m": [
+   1.9,
+   1.481,
+   4.013
+  ],
+  "target_m": [
+   1.9,
+   1.5,
+   4.0
+  ],
+  "tris": 1980,
+  "budget": 2500,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [],
+  "notes": "Compact tall-boy hatchback, real wheel arches, pillars sit on the glass, wipers, mirrors, blank plates. Burnt: charred colours, glass shattered (shards, alpha .5), lamps dead, body sagged ~3%, no tint marker.",
+  "palette": [
+   "2f2a2a@1.0",
+   "3d3734@1.0",
+   "2f2b2a@1.0",
+   "8796a8@0.5",
+   "35302f@1.0",
+   "4a3a31@1.0",
+   "3a312d@1.0",
+   "2a2628@1.0",
+   "5a4334@1.0",
+   "1d1c21@1.0",
+   "3e3a38@1.0",
+   "333030@1.0",
+   "3c3737@1.0",
+   "2a2627@1.0",
+   "504b4b@1.0",
+   "635b55@1.0",
+   "484442@1.0",
+   "5c5856@1.0",
+   "5a5552@1.0",
+   "5a5757@1.0",
+   "706b69@1.0"
+  ]
+ },
+ {
+  "id": "car_sedan",
+  "file": "car_sedan.glb",
+  "replaces": "Vehicle.KINDS.car (variant)",
+  "dims_m": [
+   1.9,
+   1.467,
+   3.997
+  ],
+  "target_m": [
+   1.9,
+   1.5,
+   4.0
+  ],
+  "tris": 2068,
+  "budget": 2500,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [
+   "ff00ff"
+  ],
+  "notes": "Three-box sedan variant, same KINDS.car box; pick randomly with 'car'.",
+  "palette": [
+   "ff00ff@0.5",
+   "3a4766@0.5",
+   "2b2d4a@1.0",
+   "3d4060@0.5",
+   "fff3c4@0.0",
+   "ff9f1c@0.0",
+   "ff3c2e@0.0",
+   "979fac@0.5",
+   "2b2d4a@0.5",
+   "3d4060@1.0",
+   "fff4dc@1.0"
+  ]
+ },
+ {
+  "id": "car_sedan_burnt",
+  "file": "car_sedan_burnt.glb",
+  "replaces": "Vehicle.KINDS.car (variant) (burnt swap after blast)",
+  "dims_m": [
+   1.9,
+   1.425,
+   4.0
+  ],
+  "target_m": [
+   1.9,
+   1.5,
+   4.0
+  ],
+  "tris": 1900,
+  "budget": 2500,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [],
+  "notes": "Three-box sedan variant, same KINDS.car box; pick randomly with 'car'. Burnt: charred colours, glass shattered (shards, alpha .5), lamps dead, body sagged ~3%, no tint marker.",
+  "palette": [
+   "4a3a31@1.0",
+   "332e2d@1.0",
+   "3f3b39@1.0",
+   "8796a8@0.5",
+   "453e37@1.0",
+   "3a312d@1.0",
+   "2a2628@1.0",
+   "5a4334@1.0",
+   "2f2a2a@1.0",
+   "1d1c21@1.0",
+   "3c3737@1.0",
+   "484442@1.0",
+   "4f4741@1.0",
+   "2a2627@1.0",
+   "635b55@1.0",
+   "4c4847@1.0",
+   "46413e@1.0",
+   "5a5552@1.0",
+   "524e4c@1.0",
+   "706b69@1.0",
+   "6d6865@1.0"
+  ]
+ },
+ {
+  "id": "tempo",
+  "file": "tempo.glb",
+  "replaces": "Vehicle.KINDS.tempo",
+  "dims_m": [
+   2.11,
+   2.488,
+   4.83
+  ],
+  "target_m": [
+   2.1,
+   2.5,
+   4.8
+  ],
+  "tris": 2644,
+  "budget": 3000,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [
+   "ff00ff"
+  ],
+  "notes": "Cab-over goods carrier: cab = ff00ff, wooden bed with painted top rails, orange tarp + ropes, truck-art blocks on tailgate (no text).",
+  "palette": [
+   "2b2d4a@1.0",
+   "979fac@0.5",
+   "ff00ff@0.5",
+   "3a4766@0.5",
+   "3d4060@0.5",
+   "2b2d4a@0.5",
+   "fff4dc@1.0",
+   "fff3c4@0.0",
+   "ff9f1c@0.0",
+   "ff3c2e@0.0",
+   "3d4060@1.0",
+   "b06a3b@1.0",
+   "ffc928@1.0",
+   "f0433f@1.0",
+   "22b07d@1.0",
+   "2f86eb@1.0",
+   "ff9f1c@1.0"
+  ]
+ },
+ {
+  "id": "tempo_burnt",
+  "file": "tempo_burnt.glb",
+  "replaces": "Vehicle.KINDS.tempo (burnt swap after blast)",
+  "dims_m": [
+   2.11,
+   2.399,
+   4.83
+  ],
+  "target_m": [
+   2.1,
+   2.5,
+   4.8
+  ],
+  "tris": 2572,
+  "budget": 3000,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [],
+  "notes": "Cab-over goods carrier: cab = ff00ff, wooden bed with painted top rails, orange tarp + ropes, truck-art blocks on tailgate (no text). Burnt: charred colours, glass shattered (shards, alpha .5), lamps dead, body sagged ~3%, no tint marker.",
+  "palette": [
+   "1d1c21@1.0",
+   "4c4847@1.0",
+   "474444@1.0",
+   "5c5856@1.0",
+   "5a5552@1.0",
+   "2a2628@1.0",
+   "5a4334@1.0",
+   "292627@1.0",
+   "8796a8@0.5",
+   "332e2d@1.0",
+   "4f4741@1.0",
+   "5a5757@1.0",
+   "504b4b@1.0",
+   "2a2627@1.0",
+   "2f2b2a@1.0",
+   "333030@1.0",
+   "6d6865@1.0",
+   "3a312d@1.0",
+   "524e4c@1.0",
+   "635e5e@1.0",
+   "3f3c3c@1.0",
+   "484343@1.0",
+   "635b55@1.0",
+   "6c645e@1.0",
+   "514c49@1.0",
+   "464241@1.0",
+   "4a4544@1.0",
+   "504d4d@1.0",
+   "474342@1.0",
+   "565150@1.0",
+   "353130@1.0"
+  ]
+ },
+ {
+  "id": "gas",
+  "file": "gas.glb",
+  "replaces": "Vehicle.KINDS.gas",
+  "dims_m": [
+   1.18,
+   1.081,
+   1.18
+  ],
+  "target_m": [
+   1.2,
+   1.1,
+   1.2
+  ],
+  "tris": 1036,
+  "budget": 1200,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [],
+  "notes": "4 LPG-style cylinders (fixed red d63127, no marks) on a steel stand. No tint marker on purpose.",
+  "palette": [
+   "5f6e87@1.0",
+   "d63127@0.5",
+   "a8241d@1.0",
+   "979fac@0.5"
+  ]
+ },
+ {
+  "id": "gas_burnt",
+  "file": "gas_burnt.glb",
+  "replaces": "Vehicle.KINDS.gas (burnt swap after blast)",
+  "dims_m": [
+   1.18,
+   1.057,
+   1.18
+  ],
+  "target_m": [
+   1.2,
+   1.1,
+   1.2
+  ],
+  "tris": 1036,
+  "budget": 1200,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [],
+  "notes": "4 LPG-style cylinders (fixed red d63127, no marks) on a steel stand. No tint marker on purpose. Burnt: charred colours, glass shattered (shards, alpha .5), lamps dead, body sagged ~3%, no tint marker.",
+  "palette": [
+   "454040@1.0",
+   "514d4b@1.0",
+   "58504a@1.0",
+   "4f4a47@1.0",
+   "413d3c@1.0",
+   "474341@1.0",
+   "3c3939@1.0",
+   "554e47@1.0",
+   "48423f@1.0",
+   "3a3635@1.0",
+   "524e4c@1.0",
+   "393637@1.0",
+   "3e3938@1.0",
+   "4a4644@1.0",
+   "635b55@1.0",
+   "4d4744@1.0",
+   "403b3a@1.0",
+   "474444@1.0",
+   "433e3d@1.0",
+   "504942@1.0",
+   "5a5552@1.0"
+  ]
+ },
+ {
+  "id": "tanker",
+  "file": "tanker.glb",
+  "replaces": "Vehicle.KINDS.tanker",
+  "dims_m": [
+   2.4,
+   2.774,
+   7.15
+  ],
+  "target_m": [
+   2.4,
+   2.8,
+   7.0
+  ],
+  "tris": 3816,
+  "budget": 4000,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [
+   "ff00ff"
+  ],
+  "notes": "Cab = ff00ff, silver elliptical tank with orange flank stripe, generic hazard diamonds (no text), catwalk, manholes, rear ladder, chevron bumper.",
+  "palette": [
+   "2b2d4a@1.0",
+   "979fac@0.5",
+   "ff00ff@0.5",
+   "3a4766@0.5",
+   "3d4060@0.5",
+   "2b2d4a@0.5",
+   "fff4dc@1.0",
+   "fff3c4@0.0",
+   "ff9f1c@0.0",
+   "3d4060@1.0",
+   "d0d5dd@0.5",
+   "ff9f1c@0.5",
+   "ffffff@1.0",
+   "f0433f@1.0",
+   "ffc928@1.0",
+   "ff3c2e@0.0"
+  ]
+ },
+ {
+  "id": "tanker_burnt",
+  "file": "tanker_burnt.glb",
+  "replaces": "Vehicle.KINDS.tanker (burnt swap after blast)",
+  "dims_m": [
+   2.4,
+   2.707,
+   7.15
+  ],
+  "target_m": [
+   2.4,
+   2.8,
+   7.0
+  ],
+  "tris": 3720,
+  "budget": 4000,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [],
+  "notes": "Cab = ff00ff, silver elliptical tank with orange flank stripe, generic hazard diamonds (no text), catwalk, manholes, rear ladder, chevron bumper. Burnt: charred colours, glass shattered (shards, alpha .5), lamps dead, body sagged ~3%, no tint marker.",
+  "palette": [
+   "1d1c21@1.0",
+   "524e4c@1.0",
+   "504b4b@1.0",
+   "635b55@1.0",
+   "4c4847@1.0",
+   "474444@1.0",
+   "5c5856@1.0",
+   "2f2a2a@1.0",
+   "3a312d@1.0",
+   "2f2b2a@1.0",
+   "8796a8@0.5",
+   "35302f@1.0",
+   "3c3737@1.0",
+   "5f5b5b@1.0",
+   "2a2627@1.0",
+   "3f3b39@1.0",
+   "46413e@1.0",
+   "635e5e@1.0",
+   "5a5552@1.0",
+   "383433@1.0",
+   "65615f@1.0",
+   "686462@1.0",
+   "665e58@1.0",
+   "686361@1.0",
+   "3e3b3c@1.0",
+   "656160@1.0",
+   "544f4d@1.0",
+   "78706a@1.0",
+   "514c49@1.0",
+   "615e5d@1.0",
+   "4a4543@1.0",
+   "5c595a@1.0",
+   "474342@1.0",
+   "5b5755@1.0",
+   "595454@1.0",
+   "6c645e@1.0",
+   "555150@1.0"
+  ]
+ },
+ {
+  "id": "cart",
+  "file": "cart.glb",
+  "replaces": "Vehicle.KINDS.cart",
+  "dims_m": [
+   1.4,
+   1.192,
+   2.125
+  ],
+  "target_m": [
+   1.4,
+   1.2,
+   2.2
+  ],
+  "tris": 2256,
+  "budget": 2500,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [
+   "ff00ff"
+  ],
+  "notes": "Wooden thela with painted (ff00ff) frame, red-rim wheels, jute sacks + produce crate. NOTE: today's code 'cart' is a grey airport baggage cart and is only placed in the airport level.",
+  "palette": [
+   "2b2d4a@1.0",
+   "f0433f@0.5",
+   "979fac@0.5",
+   "b06a3b@1.0",
+   "ff00ff@0.5",
+   "d9b77a@1.0",
+   "c29a5c@1.0",
+   "a9824b@1.0",
+   "c88a52@1.0",
+   "ff9a1f@0.5",
+   "ffc928@0.5",
+   "55c15f@0.5",
+   "2f8f4a@0.5",
+   "e0b040@0.5"
+  ]
+ },
+ {
+  "id": "cart_burnt",
+  "file": "cart_burnt.glb",
+  "replaces": "Vehicle.KINDS.cart (burnt swap after blast)",
+  "dims_m": [
+   1.4,
+   1.153,
+   2.125
+  ],
+  "target_m": [
+   1.4,
+   1.2,
+   2.2
+  ],
+  "tris": 2256,
+  "budget": 2500,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [],
+  "notes": "Wooden thela with painted (ff00ff) frame, red-rim wheels, jute sacks + produce crate. NOTE: today's code 'cart' is a grey airport baggage cart and is only placed in the airport level. Burnt: charred colours, glass shattered (shards, alpha .5), lamps dead, body sagged ~3%, no tint marker.",
+  "palette": [
+   "1d1c21@1.0",
+   "5a524c@1.0",
+   "5a5552@1.0",
+   "4a4543@1.0",
+   "474444@1.0",
+   "544f4d@1.0",
+   "635b55@1.0",
+   "433f3f@1.0",
+   "524e4c@1.0",
+   "4a4644@1.0",
+   "3f3c3c@1.0",
+   "484343@1.0",
+   "55504e@1.0",
+   "5b534d@1.0",
+   "3a312d@1.0",
+   "2a2628@1.0",
+   "5a4334@1.0",
+   "4a3a31@1.0",
+   "2f2a2a@1.0",
+   "524d4a@1.0",
+   "444040@1.0",
+   "565151@1.0",
+   "5d5856@1.0",
+   "69615b@1.0",
+   "55504d@1.0",
+   "474343@1.0",
+   "514c4a@1.0",
+   "5f5b59@1.0",
+   "665e58@1.0",
+   "635e5b@1.0",
+   "4a4646@1.0",
+   "4a4647@1.0",
+   "474342@1.0",
+   "5b5654@1.0",
+   "585049@1.0",
+   "5f5956@1.0"
+  ]
+ },
+ {
+  "id": "scooter",
+  "file": "scooter.glb",
+  "replaces": "Props.scooter (level_data SOLID 1.6x1.0x0.5)",
+  "dims_m": [
+   0.52,
+   0.995,
+   1.646
+  ],
+  "target_m": [
+   0.5,
+   1.0,
+   1.6
+  ],
+  "tris": 1276,
+  "budget": 2500,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [
+   "ff00ff"
+  ],
+  "notes": "Parked scooter, body ff00ff (props.gd used fixed ff5d8f: replace the marker with that if the MultiMesh is not tinted). Built front -Y like the vehicles; props.gd's scooter runs along X, so rotate 90 deg.",
+  "palette": [
+   "2b2d4a@1.0",
+   "979fac@0.5",
+   "ff00ff@0.5",
+   "ff3c2e@0.0",
+   "fff4dc@1.0",
+   "fff3c4@0.0",
+   "2b2d4a@0.5"
+  ]
+ },
+ {
+  "id": "scooter_burnt",
+  "file": "scooter_burnt.glb",
+  "replaces": "Props.scooter (level_data SOLID 1.6x1.0x0.5) (burnt swap after blast)",
+  "dims_m": [
+   0.52,
+   0.967,
+   1.646
+  ],
+  "target_m": [
+   0.5,
+   1.0,
+   1.6
+  ],
+  "tris": 1276,
+  "budget": 2500,
+  "origin": "ground centre (x=0,z=0 Godot; y=0 bottom)",
+  "front": "-Y Blender = +Z Godot",
+  "tint_markers_used": [],
+  "notes": "Parked scooter, body ff00ff (props.gd used fixed ff5d8f: replace the marker with that if the MultiMesh is not tinted). Built front -Y like the vehicles; props.gd's scooter runs along X, so rotate 90 deg. Burnt: charred colours, glass shattered (shards, alpha .5), lamps dead, body sagged ~3%, no tint marker.",
+  "palette": [
+   "1d1c21@1.0",
+   "474444@1.0",
+   "504b4b@1.0",
+   "635b55@1.0",
+   "5a5552@1.0",
+   "2a2628@1.0",
+   "4a3a31@1.0",
+   "3a312d@1.0",
+   "524e4c@1.0",
+   "2a2627@1.0",
+   "635e5e@1.0",
+   "5c5856@1.0",
+   "2f2a2a@1.0"
+  ]
+ }
+]

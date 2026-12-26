@@ -1,0 +1,582 @@
+[
+ {
+  "id": "road_straight",
+  "file": "road_straight.glb",
+  "replaces": "Level road box (LevelData.road) for a 10 m street, 6 m per tile",
+  "dims_m": [
+   10.0,
+   6.0,
+   0.05
+  ],
+  "bounds_min": [
+   -5.0,
+   -3.0,
+   0.0
+  ],
+  "bounds_max": [
+   5.0,
+   3.0,
+   0.05
+  ],
+  "tris": 82,
+  "origin": "ground centre",
+  "front": "-Y along the street",
+  "tint_markers_used": [],
+  "notes": "Tile 10 m wide (X) x 6 m long (Y = street direction, Godot -Z), slab 0..0.05 like the game's road box. Lane marks are geometry: coloured faces cut into the top (centre dash 0.18x2.6 m, one per tile = the game's 6 m dash pitch, plus two 0.15 m edge lines 0.25 m in from each edge), so drop the `dash` scatter where these tiles are used. The road shader only adds grain/shade, it draws no marks. Tiles end-to-end every 6 m along Y. Scale X by 0.9 for 9 m streets. Use with material_override = road shader (it reads COLOR.rgb)."
+ },
+ {
+  "id": "road_cross",
+  "file": "road_cross.glb",
+  "replaces": "New: crossing tile for LevelData.road junctions",
+  "dims_m": [
+   10.0,
+   10.0,
+   0.05
+  ],
+  "bounds_min": [
+   -5.0,
+   -5.0,
+   0.0
+  ],
+  "bounds_max": [
+   5.0,
+   5.0,
+   0.05
+  ],
+  "tris": 120,
+  "origin": "ground centre",
+  "front": "-Y (Godot +Z)",
+  "tint_markers_used": [],
+  "notes": "10 x 10 m plain junction square, slab 0..0.05, with white stop bars 0.3 m deep set 0.3 m inside each edge on the left-hand (Indian) incoming half. No centre marks. Butts onto road_straight ends."
+ },
+ {
+  "id": "zebra",
+  "file": "zebra.glb",
+  "replaces": "New: zebra crossing overlay",
+  "dims_m": [
+   8.5,
+   3.0,
+   0.017
+  ],
+  "bounds_min": [
+   -4.25,
+   -1.5,
+   0.045
+  ],
+  "bounds_max": [
+   4.25,
+   1.5,
+   0.062
+  ],
+  "tris": 162,
+  "origin": "ground centre (mesh floats on road top 0.05)",
+  "front": "-Y (Godot +Z)",
+  "tint_markers_used": [],
+  "notes": "9 white bars 0.5 m wide x 3 m long (Y), 1 m pitch across a 10 m road (X). Overlay: bars sit on the road top (mesh z 0.045..0.062, open bottom), so place it at ground y=0 on top of the road tile / road box."
+ },
+ {
+  "id": "speed_breaker",
+  "file": "speed_breaker.glb",
+  "replaces": "New: speed breaker (hump) across the road",
+  "dims_m": [
+   9.9,
+   0.9,
+   0.085
+  ],
+  "bounds_min": [
+   -4.95,
+   -0.45,
+   0.045
+  ],
+  "bounds_max": [
+   4.95,
+   0.45,
+   0.13
+  ],
+  "tris": 300,
+  "origin": "ground centre (mesh on road top 0.05)",
+  "front": "-Y (Godot +Z)",
+  "tint_markers_used": [],
+  "notes": "9.9 m across (X) so it fits between the kerbs, 0.9 m deep (Y), 8 cm hump over the road top, painted in 0.55 m yellow/black bands. Mesh sits on the road top (z 0.045..0.13)."
+ },
+ {
+  "id": "manhole",
+  "file": "manhole.glb",
+  "replaces": "New: manhole cover",
+  "dims_m": [
+   0.82,
+   0.799,
+   0.024
+  ],
+  "bounds_min": [
+   -0.41,
+   -0.4,
+   0.045
+  ],
+  "bounds_max": [
+   0.41,
+   0.4,
+   0.069
+  ],
+  "tris": 170,
+  "origin": "ground centre (mesh on road top 0.05)",
+  "front": "-Y (Godot +Z)",
+  "tint_markers_used": [],
+  "notes": "0.8 m round cast-iron cover with a raised rim and grip bars, sits on the road (or footpath: raise by 0.07). Mesh z 0.045..0.07."
+ },
+ {
+  "id": "footpath",
+  "file": "footpath.glb",
+  "replaces": "Footpath box in LevelData (the f2d9a6 road() strips) + Props.kerb along it",
+  "dims_m": [
+   6.0,
+   3.0,
+   0.16
+  ],
+  "bounds_min": [
+   -3.0,
+   -1.5,
+   0.0
+  ],
+  "bounds_max": [
+   3.0,
+   1.5,
+   0.16
+  ],
+  "tris": 254,
+  "origin": "ground centre",
+  "front": "-Y = road side",
+  "tint_markers_used": [],
+  "notes": "6 m long (X, along the street) x 3 m deep (Y). Front (-Y) is the road side: a 0.25 m kerb (top 0.16) painted in 1 m yellow/black bands; behind it 0.55 m two-tone pavers, top 0.12. Place like Props.spot(pos, toward_road) with pos = road edge + 1.5 m outwards. Tiles every 6 m. Cheap enough for MultiMesh or one baked strip."
+ },
+ {
+  "id": "divider",
+  "file": "divider.glb",
+  "replaces": "New: road median / divider",
+  "dims_m": [
+   0.6,
+   6.0,
+   0.847
+  ],
+  "bounds_min": [
+   -0.3,
+   -3.0,
+   0.0
+  ],
+  "bounds_max": [
+   0.3,
+   3.0,
+   0.847
+  ],
+  "tris": 272,
+  "origin": "ground centre",
+  "front": "-Y along the street",
+  "tint_markers_used": [],
+  "notes": "6 m long along Y (street direction, like road_straight), 0.6 m wide, 0.3 m tall, chamfered kerb painted in 1 m yellow/black bands, grass top with two clipped shrubs. Tiles every 6 m along Y. Sits on the road (z from 0)."
+ },
+ {
+  "id": "kerb",
+  "file": "kerb.glb",
+  "replaces": "Props.kerb (LevelData._kerbs, every 4 m)",
+  "dims_m": [
+   4.0,
+   0.25,
+   0.14
+  ],
+  "bounds_min": [
+   -2.0,
+   -0.125,
+   0.0
+  ],
+  "bounds_max": [
+   2.0,
+   0.125,
+   0.14
+  ],
+  "tris": 56,
+  "origin": "ground centre",
+  "front": "symmetric (X = along street)",
+  "tint_markers_used": [],
+  "notes": "4 m along X, 0.25 deep, top at 0.14 like the old kerb; 1 m alternating yellow/black bands (old: 2 m), both top edges chamfered 3 cm. Symmetric front/back because _kerbs faces every kerb the same way."
+ },
+ {
+  "id": "dash",
+  "file": "dash.glb",
+  "replaces": "Props.dash (LevelData._dashes, every 6 m)",
+  "dims_m": [
+   0.18,
+   2.6,
+   0.025
+  ],
+  "bounds_min": [
+   -0.09,
+   -1.3,
+   0.045
+  ],
+  "bounds_max": [
+   0.09,
+   1.3,
+   0.07
+  ],
+  "tris": 18,
+  "origin": "ground centre (mesh on road top 0.05)",
+  "front": "symmetric (Y = along street)",
+  "tint_markers_used": [],
+  "notes": "0.18 x 2.6 m lane dash along Y, top 0.07 (old 0.075), sunk 5 mm into the 0.05 road top, open bottom, top edges chamfered."
+ },
+ {
+  "id": "lamp",
+  "file": "lamp.glb",
+  "replaces": "Props.lamp (Landmarks.lamp)",
+  "dims_m": [
+   0.36,
+   1.876,
+   6.05
+  ],
+  "bounds_min": [
+   -0.18,
+   -1.696,
+   0.0
+  ],
+  "bounds_max": [
+   0.18,
+   0.18,
+   6.05
+  ],
+  "tris": 240,
+  "origin": "ground centre",
+  "front": "-Y = arm side",
+  "tint_markers_used": [],
+  "notes": "5.9 m street lamp: concrete plinth, tapered octagonal ink post, curved arm 1.35 m to the front (-Y = Godot +Z, the `toward` of the old lamp) and a cobra-head lantern with a glow lens (alpha 0) underneath."
+ },
+ {
+  "id": "tree",
+  "file": "tree.glb",
+  "replaces": "Props.tree (LevelData._trees)",
+  "dims_m": [
+   3.642,
+   3.627,
+   5.587
+  ],
+  "bounds_min": [
+   -1.751,
+   -1.86,
+   0.0
+  ],
+  "bounds_max": [
+   1.892,
+   1.766,
+   5.587
+  ],
+  "tris": 796,
+  "origin": "ground centre",
+  "front": "any (random yaw)",
+  "tint_markers_used": [],
+  "notes": "Neem-style street tree, ~5.7 m: slightly leaning trunk, three branches, three chunky lumpy leaf blobs plus a crown blob (smooth shaded, colour stepped light top / dark underside), in a red-and-white painted ring tree guard (r 0.8, 0.42 tall, soil inside). Matches old tree size; old solid (0.6 x 2.6 at 1.3) still fits."
+ },
+ {
+  "id": "tree_b",
+  "file": "tree_b.glb",
+  "replaces": "New: Props.tree variant (gulmohar)",
+  "dims_m": [
+   4.935,
+   4.51,
+   5.2
+  ],
+  "bounds_min": [
+   -2.469,
+   -2.325,
+   0.0
+  ],
+  "bounds_max": [
+   2.467,
+   2.184,
+   5.2
+  ],
+  "tris": 874,
+  "origin": "ground centre",
+  "front": "any (random yaw)",
+  "tint_markers_used": [],
+  "notes": "Gulmohar-style tree ~5.6 m: forked trunk and a wide flat umbrella canopy of three blobs with flame-red flower patches on the upper faces. Same tree guard and footprint as `tree`, scatter with the same solid."
+ },
+ {
+  "id": "pots",
+  "file": "pots.glb",
+  "replaces": "Props.pots",
+  "dims_m": [
+   1.761,
+   0.62,
+   1.303
+  ],
+  "bounds_min": [
+   -1.101,
+   -0.31,
+   0.0
+  ],
+  "bounds_max": [
+   0.66,
+   0.31,
+   1.303
+  ],
+  "tris": 776,
+  "origin": "ground centre",
+  "front": "-Y (Godot +Z)",
+  "tint_markers_used": [],
+  "notes": "Tulsi vrindavan (geru-red tapered stand with white trim and yellow diamond on the front, tulsi bush on top), a clay matka with a lid-plate, and a small marigold pot. 1.6 m wide group, front -Y = customers' side as before."
+ },
+ {
+  "id": "electric_pole",
+  "file": "electric_pole.glb",
+  "replaces": "New: electric pole (PCC pole with crossarms)",
+  "dims_m": [
+   0.435,
+   1.6,
+   9.63
+  ],
+  "bounds_min": [
+   -0.217,
+   -0.8,
+   0.0
+  ],
+  "bounds_max": [
+   0.217,
+   0.8,
+   9.63
+  ],
+  "tris": 742,
+  "origin": "ground centre",
+  "front": "-Y = road side",
+  "tint_markers_used": [],
+  "notes": "9.2 m tapered concrete pole, two steel crossarms along Y (wires run along X = along the street) with diagonal braces, yellow/black anti-climb bands, 4 porcelain pin insulators (gloss) + one on top, small blank red danger plate facing -Y (road). Poles every 20 m; `wires` hangs between two of them."
+ },
+ {
+  "id": "wires",
+  "file": "wires.glb",
+  "replaces": "New: overhead wires between two electric_pole",
+  "dims_m": [
+   20.003,
+   1.436,
+   1.386
+  ],
+  "bounds_min": [
+   -10.002,
+   -0.718,
+   7.332
+  ],
+  "bounds_max": [
+   10.002,
+   0.718,
+   8.718
+  ],
+  "tris": 272,
+  "origin": "midpoint between poles at ground level",
+  "front": "-Y = road side",
+  "tint_markers_used": [],
+  "notes": "Four sagging conductors from x=-10 to x=+10 (pole spacing 20 m; place at the midpoint between two poles with the poles' rotation). End points match the electric_pole insulators (y=+-0.7 z 8.7 and y=+-0.6 z 7.9), sag 0.55 m. Optional piece, no collision."
+ },
+ {
+  "id": "bench",
+  "file": "bench.glb",
+  "replaces": "New: bench",
+  "dims_m": [
+   1.8,
+   0.537,
+   0.85
+  ],
+  "bounds_min": [
+   -0.9,
+   -0.27,
+   0.0
+  ],
+  "bounds_max": [
+   0.9,
+   0.267,
+   0.85
+  ],
+  "tris": 748,
+  "origin": "ground centre",
+  "front": "-Y (Godot +Z)",
+  "tint_markers_used": [],
+  "notes": "1.8 m public bench: two cast ink legs/armrests, three seat slats and two back slats in wood; seat height 0.45. Sitter faces -Y."
+ },
+ {
+  "id": "dustbin",
+  "file": "dustbin.glb",
+  "replaces": "New: dustbin (twin wet/dry bins)",
+  "dims_m": [
+   1.18,
+   0.42,
+   1.02
+  ],
+  "bounds_min": [
+   -0.59,
+   -0.21,
+   0.0
+  ],
+  "bounds_max": [
+   0.59,
+   0.21,
+   1.02
+  ],
+  "tris": 456,
+  "origin": "ground centre",
+  "front": "-Y (Godot +Z)",
+  "tint_markers_used": [],
+  "notes": "Municipal twin bins on an ink stand: green (wet) and blue (dry) gloss plastic tubs with dark lids and a white band, no text or logos. 1.0 m wide, 1.05 m tall. Opening faces -Y."
+ },
+ {
+  "id": "bollard",
+  "file": "bollard.glb",
+  "replaces": "New: bollard",
+  "dims_m": [
+   0.22,
+   0.22,
+   0.76
+  ],
+  "bounds_min": [
+   -0.11,
+   -0.11,
+   0.0
+  ],
+  "bounds_max": [
+   0.11,
+   0.11,
+   0.76
+  ],
+  "tris": 54,
+  "origin": "ground centre",
+  "front": "-Y (Godot +Z)",
+  "tint_markers_used": [],
+  "notes": "0.78 m traffic bollard, octagonal, ink with a yellow reflective band and a domed cap. <= 60 tris for MultiMesh rows."
+ },
+ {
+  "id": "barrier",
+  "file": "barrier.glb",
+  "replaces": "New: police barricade",
+  "dims_m": [
+   1.98,
+   0.6,
+   1.102
+  ],
+  "bounds_min": [
+   -0.99,
+   -0.3,
+   0.0
+  ],
+  "bounds_max": [
+   0.99,
+   0.3,
+   1.102
+  ],
+  "tris": 320,
+  "origin": "ground centre",
+  "front": "-Y (Godot +Z)",
+  "tint_markers_used": [],
+  "notes": "2.0 m steel police barricade: ink tube frame on two flat feet, two boards with slanted 0.2 m yellow/black bands, blank (no text). 1.1 m tall, boards face -Y."
+ },
+ {
+  "id": "signal",
+  "file": "signal.glb",
+  "replaces": "New: traffic signal",
+  "dims_m": [
+   0.56,
+   0.662,
+   4.05
+  ],
+  "bounds_min": [
+   -0.28,
+   -0.462,
+   0.0
+  ],
+  "bounds_max": [
+   0.28,
+   0.2,
+   4.05
+  ],
+  "tris": 416,
+  "origin": "ground centre",
+  "front": "-Y = lenses",
+  "tint_markers_used": [],
+  "notes": "4.1 m traffic light: concrete base, ink pole with a yellow band, one signal head on top facing -Y with red, amber, green glow lenses (alpha 0; the game can dim two of them), hoods and a yellow-edged backplate."
+ },
+ {
+  "id": "milestone",
+  "file": "milestone.glb",
+  "replaces": "New: milestone",
+  "dims_m": [
+   0.56,
+   0.3,
+   0.67
+  ],
+  "bounds_min": [
+   -0.28,
+   -0.15,
+   0.0
+  ],
+  "bounds_max": [
+   0.28,
+   0.15,
+   0.67
+  ],
+  "tris": 120,
+  "origin": "ground centre",
+  "front": "-Y (Godot +Z)",
+  "tint_markers_used": [],
+  "notes": "Indian roadside milestone: white stone 0.46 x 0.2 x 0.6 m with a yellow half-round top and a dark plinth band. Front face (-Y, z 0.12..0.42, x +-0.2) is blank for the game's text."
+ },
+ {
+  "id": "bus_stop",
+  "file": "bus_stop.glb",
+  "replaces": "New: bus stop shelter",
+  "dims_m": [
+   4.3,
+   1.795,
+   2.75
+  ],
+  "bounds_min": [
+   -2.15,
+   -0.87,
+   0.0
+  ],
+  "bounds_max": [
+   2.15,
+   0.925,
+   2.75
+  ],
+  "tris": 664,
+  "origin": "ground centre",
+  "front": "-Y (Godot +Z)",
+  "tint_markers_used": [
+   "ff00ff",
+   "00ffff"
+  ],
+  "notes": "4 m wide x 1.6 m deep x 2.7 m tall shelter. Roof slab uses tint marker ff00ff (main paint) and the fascia 00ffff (trim); blank sign box on the front fascia (x +-0.9, z 2.49..2.75, front face y=-0.87) for game text. Glass back panel (gloss), ink steel posts, slatted bench. People wait on the -Y side."
+ },
+ {
+  "id": "hoarding",
+  "file": "hoarding.glb",
+  "replaces": "New: hoarding (blank billboard)",
+  "dims_m": [
+   6.3,
+   1.45,
+   7.275
+  ],
+  "bounds_min": [
+   -3.15,
+   -0.95,
+   0.0
+  ],
+  "bounds_max": [
+   3.15,
+   0.5,
+   7.275
+  ],
+  "tris": 556,
+  "origin": "ground centre",
+  "front": "-Y = board face",
+  "tint_markers_used": [
+   "ff00ff"
+  ],
+  "notes": "6 x 3 m billboard on two steel columns, board bottom at 4 m. Frame uses tint marker ff00ff; the face is plain fffbe8 and blank: game text goes on the front face at y = -0.18, x -2.85..2.85, z 4.15..6.85. Back has a truss, a catwalk with rail and three hood lamps over the top edge."
+ }
+]

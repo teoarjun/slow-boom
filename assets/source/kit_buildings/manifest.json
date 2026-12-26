@@ -1,0 +1,1149 @@
+{
+ "kit": "buildings",
+ "cell_m": 3.0,
+ "axes": "Godot: +Y up, front +Z. dims_m = [x, y(up), z]",
+ "assets": [
+  {
+   "id": "shop_open",
+   "file": "shop_open.glb",
+   "replaces": "Building.cell.shop_ground (open: roll%10<6)",
+   "kind": "front",
+   "dims_m": [
+    3.0,
+    3.0,
+    1.61
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    0.25
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    1.86
+   ],
+   "tris": 641,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Ground-floor front, open shop. Front protrudes to y=+1.86 (step)."
+  },
+  {
+   "id": "shop_shutter",
+   "file": "shop_shutter.glb",
+   "replaces": "Building.cell.shop_ground (closed)",
+   "kind": "front",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.56
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    1.86
+   ],
+   "tris": 258,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff",
+    "8000ff"
+   ],
+   "notes": "Ground-floor front, closed roller shutter. Awning-marker painted stripe on the shutter."
+  },
+  {
+   "id": "door_front",
+   "file": "door_front.glb",
+   "replaces": "Building.cell.shop_ground (house entrance)",
+   "kind": "front",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.82
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    2.12
+   ],
+   "tris": 590,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Ground-floor front, house door with steps, toran, lamp (glow), side window."
+  },
+  {
+   "id": "window_plain",
+   "file": "window_plain.glb",
+   "replaces": "Building.cell.upper_front (wada window)",
+   "kind": "front",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.65
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    1.95
+   ],
+   "tris": 396,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff",
+    "8000ff"
+   ],
+   "notes": "Upper front: timber wada window, open shutters (awning marker), sill pot, sunshade."
+  },
+  {
+   "id": "window_plain_lit",
+   "file": "window_plain_lit.glb",
+   "replaces": "Building.cell.upper_front (lit)",
+   "kind": "front",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.65
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    1.95
+   ],
+   "tris": 372,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff",
+    "8000ff"
+   ],
+   "notes": "Lit variant: glass glows (alpha 0)."
+  },
+  {
+   "id": "window_grill",
+   "file": "window_grill.glb",
+   "replaces": "Building.cell.upper_front (grill)",
+   "kind": "front",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.72
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    2.02
+   ],
+   "tris": 422,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff",
+    "8000ff"
+   ],
+   "notes": "Upper front: modern window, projecting box grill, fibre sunshade (awning marker)."
+  },
+  {
+   "id": "window_grill_lit",
+   "file": "window_grill_lit.glb",
+   "replaces": "Building.cell.upper_front (grill, lit)",
+   "kind": "front",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.72
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    2.02
+   ],
+   "tris": 398,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff",
+    "8000ff"
+   ],
+   "notes": "Lit variant."
+  },
+  {
+   "id": "window_balcony",
+   "file": "window_balcony.glb",
+   "replaces": "Building.cell.upper_front (balcony: (x+y)%2==0)",
+   "kind": "front",
+   "dims_m": [
+    3.0,
+    3.0,
+    1.09
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    2.39
+   ],
+   "tris": 503,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Upper front: balcony door, cantilever slab, metal rail, laundry, pot."
+  },
+  {
+   "id": "window_balcony_lit",
+   "file": "window_balcony_lit.glb",
+   "replaces": "Building.cell.upper_front (balcony, lit)",
+   "kind": "front",
+   "dims_m": [
+    3.0,
+    3.0,
+    1.09
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    2.39
+   ],
+   "tris": 478,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Lit variant."
+  },
+  {
+   "id": "side_wall",
+   "file": "side_wall.glb",
+   "replaces": "Building.cell.side_face",
+   "kind": "face",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.25
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    1.55
+   ],
+   "tris": 32,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Cheap plain face for any side/back face; rotate to the face."
+  },
+  {
+   "id": "side_wall_ground",
+   "file": "side_wall_ground.glb",
+   "replaces": "Building.cell.side_face (ground)",
+   "kind": "face",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.25
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    1.55
+   ],
+   "tris": 42,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Plain face + stone plinth for ground-floor sides."
+  },
+  {
+   "id": "side_window",
+   "file": "side_window.glb",
+   "replaces": "Building.cell.side_window (c.x at edge, c.y>0)",
+   "kind": "face",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.27
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    1.57
+   ],
+   "tris": 96,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Side face with small timber window (the old side pane)."
+  },
+  {
+   "id": "back_wall",
+   "file": "back_wall.glb",
+   "replaces": "Building.cell.back_face",
+   "kind": "face",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.26
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    1.56
+   ],
+   "tris": 66,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Plain back face with a small ventilator."
+  },
+  {
+   "id": "back_wall_ground",
+   "file": "back_wall_ground.glb",
+   "replaces": "Building.cell.back_face (ground)",
+   "kind": "face",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.26
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    1.56
+   ],
+   "tris": 76,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Back face + plinth."
+  },
+  {
+   "id": "back_wall_pipe",
+   "file": "back_wall_pipe.glb",
+   "replaces": "Building.cell.back_face (one column)",
+   "kind": "face",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.34
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    1.64
+   ],
+   "tris": 106,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Back face with a full-height drain pipe; use on one column so pipes stack."
+  },
+  {
+   "id": "back_wall_ground_pipe",
+   "file": "back_wall_ground_pipe.glb",
+   "replaces": "Building.cell.back_face (ground, pipe column)",
+   "kind": "face",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.34
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    1.64
+   ],
+   "tris": 112,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Ground back face with plinth and the drain pipe."
+  },
+  {
+   "id": "corner",
+   "file": "corner.glb",
+   "replaces": "Building.cell.corner (new)",
+   "kind": "corner",
+   "dims_m": [
+    0.12,
+    3.0,
+    0.12
+   ],
+   "bounds_godot_min": [
+    1.5,
+    0.0,
+    1.5
+   ],
+   "bounds_godot_max": [
+    1.62,
+    3.0,
+    1.62
+   ],
+   "tris": 16,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "00ffff"
+   ],
+   "notes": "Trim pilaster for an OUTSIDE vertical corner, authored at front-right (+X,+Z Godot). Covers the band/plinth notch. One per corner per floor."
+  },
+  {
+   "id": "ceiling",
+   "file": "ceiling.glb",
+   "replaces": "Building.cell.box (top slab)",
+   "kind": "cell",
+   "dims_m": [
+    3.0,
+    0.14,
+    3.0
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    2.86,
+    -1.5
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    1.5
+   ],
+   "tris": 12,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [],
+   "notes": "Closes every cell: z 2.86..3.0, full 3x3. Roof surface of top cells, floor of the room above when a cell is blown open."
+  },
+  {
+   "id": "parapet",
+   "file": "parapet.glb",
+   "replaces": "Building.cell.roof_flat (parapet strip)",
+   "kind": "face",
+   "dims_m": [
+    3.0,
+    0.66,
+    0.29
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    3.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.66,
+    1.59
+   ],
+   "tris": 30,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Flat-roof edge for each outer top face (z 3.0..3.66)."
+  },
+  {
+   "id": "parapet_corner",
+   "file": "parapet_corner.glb",
+   "replaces": "Building.cell.roof_flat (corner post)",
+   "kind": "corner",
+   "dims_m": [
+    0.15,
+    0.74,
+    0.15
+   ],
+   "bounds_godot_min": [
+    1.5,
+    3.0,
+    1.5
+   ],
+   "bounds_godot_max": [
+    1.65,
+    3.74,
+    1.65
+   ],
+   "tris": 24,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "00ffff"
+   ],
+   "notes": "Post covering the parapet coping notch at outside corners, front-right authored."
+  },
+  {
+   "id": "roof_tiled",
+   "file": "roof_tiled.glb",
+   "replaces": "Building.cell.roof_tiled (k.roof)",
+   "kind": "cell",
+   "dims_m": [
+    3.0,
+    1.26,
+    3.395
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    2.81,
+    -1.5
+   ],
+   "bounds_godot_max": [
+    1.5,
+    4.07,
+    1.895
+   ],
+   "tris": 148,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Gable roof per top cell, ridge along X (continuous across cells.x). Eave overhang on the FRONT only (to 1.85): use rot 0 on the front row and rot 180 on the back row of 2+-deep buildings; the two meet in a valley at the row border."
+  },
+  {
+   "id": "roof_tiled_full",
+   "file": "roof_tiled_full.glb",
+   "replaces": "Building.cell.roof_tiled (cells.z == 1)",
+   "kind": "cell",
+   "dims_m": [
+    3.0,
+    1.26,
+    3.79
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    2.81,
+    -1.895
+   ],
+   "bounds_godot_max": [
+    1.5,
+    4.07,
+    1.895
+   ],
+   "tris": 160,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Gable roof with eaves on both front and back, for 1-deep buildings."
+  },
+  {
+   "id": "roof_tiled_mid",
+   "file": "roof_tiled_mid.glb",
+   "replaces": "Building.cell.roof_tiled (middle rows)",
+   "kind": "cell",
+   "dims_m": [
+    3.0,
+    1.07,
+    3.0
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    3.0,
+    -1.5
+   ],
+   "bounds_godot_max": [
+    1.5,
+    4.07,
+    1.5
+   ],
+   "tris": 136,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff"
+   ],
+   "notes": "Gable roof with no eaves, for middle rows of 3+-deep buildings."
+  },
+  {
+   "id": "glass_front",
+   "file": "glass_front.glb",
+   "replaces": "Building.cell.glass_front (glass=true)",
+   "kind": "front",
+   "dims_m": [
+    3.0,
+    3.0,
+    0.34
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    0.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.0,
+    1.64
+   ],
+   "tris": 158,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Airport curtain wall: glass with reflection streaks, deep mullion fins."
+  },
+  {
+   "id": "glass_roof_edge",
+   "file": "glass_roof_edge.glb",
+   "replaces": "Building.cell.glass_roof (glass=true, top)",
+   "kind": "face",
+   "dims_m": [
+    3.0,
+    0.8,
+    0.51
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    3.0,
+    1.3
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.8,
+    1.81
+   ],
+   "tris": 30,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Terminal roof fascia with trim stripe, mitred like parapet."
+  },
+  {
+   "id": "glass_roof_corner",
+   "file": "glass_roof_corner.glb",
+   "replaces": "Building.cell.glass_roof (corner)",
+   "kind": "corner",
+   "dims_m": [
+    0.31,
+    0.8,
+    0.31
+   ],
+   "bounds_godot_min": [
+    1.5,
+    3.0,
+    1.5
+   ],
+   "bounds_godot_max": [
+    1.81,
+    3.8,
+    1.81
+   ],
+   "tris": 30,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Fills the fascia corner notch, front-right authored."
+  },
+  {
+   "id": "awning",
+   "file": "awning.glb",
+   "replaces": "Building._shop awning",
+   "kind": "front",
+   "dims_m": [
+    3.0,
+    0.66,
+    1.03
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    1.84,
+    1.5
+   ],
+   "bounds_godot_max": [
+    1.5,
+    2.5,
+    2.53
+   ],
+   "tris": 140,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "8000ff"
+   ],
+   "notes": "Striped (awning marker / cream) shop awning, 3 m, tiles across cells."
+  },
+  {
+   "id": "sign_board",
+   "file": "sign_board.glb",
+   "replaces": "Building sign (1-wide building)",
+   "kind": "front",
+   "dims_m": [
+    2.82,
+    0.7,
+    0.15
+   ],
+   "bounds_godot_min": [
+    -1.41,
+    2.45,
+    1.56
+   ],
+   "bounds_godot_max": [
+    1.41,
+    3.15,
+    1.71
+   ],
+   "tris": 108,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "8000ff"
+   ],
+   "notes": "Blank board, ink face; Label3D goes at local (0, 2.82, +1.70) Godot."
+  },
+  {
+   "id": "sign_board_left",
+   "file": "sign_board_left.glb",
+   "replaces": "Building sign (left end)",
+   "kind": "front",
+   "dims_m": [
+    2.91,
+    0.7,
+    0.15
+   ],
+   "bounds_godot_min": [
+    -1.41,
+    2.45,
+    1.56
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.15,
+    1.71
+   ],
+   "tris": 83,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "8000ff"
+   ],
+   "notes": "Left end segment (frame on -X end)."
+  },
+  {
+   "id": "sign_board_mid",
+   "file": "sign_board_mid.glb",
+   "replaces": "Building sign (middle)",
+   "kind": "front",
+   "dims_m": [
+    3.0,
+    0.7,
+    0.15
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    2.45,
+    1.56
+   ],
+   "bounds_godot_max": [
+    1.5,
+    3.15,
+    1.71
+   ],
+   "tris": 58,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "8000ff"
+   ],
+   "notes": "Middle segment, flat ends."
+  },
+  {
+   "id": "sign_board_right",
+   "file": "sign_board_right.glb",
+   "replaces": "Building sign (right end)",
+   "kind": "front",
+   "dims_m": [
+    2.91,
+    0.7,
+    0.15
+   ],
+   "bounds_godot_min": [
+    -1.5,
+    2.45,
+    1.56
+   ],
+   "bounds_godot_max": [
+    1.41,
+    3.15,
+    1.71
+   ],
+   "tris": 83,
+   "origin": "cell bottom centre (cell = 3x3x3 m)",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "8000ff"
+   ],
+   "notes": "Right end segment."
+  },
+  {
+   "id": "water_tank",
+   "file": "water_tank.glb",
+   "replaces": "Building roof water tank (roll<4)",
+   "kind": "prop",
+   "dims_m": [
+    1.28,
+    1.7,
+    1.34
+   ],
+   "bounds_godot_min": [
+    -0.64,
+    0.0,
+    -0.64
+   ],
+   "bounds_godot_max": [
+    0.64,
+    1.7,
+    0.7
+   ],
+   "tris": 396,
+   "origin": "ground centre",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [],
+   "notes": "Black ribbed rooftop tank on a concrete stand."
+  },
+  {
+   "id": "dish",
+   "file": "dish.glb",
+   "replaces": "Building roof prop (new)",
+   "kind": "prop",
+   "dims_m": [
+    0.76,
+    1.136,
+    0.602
+   ],
+   "bounds_godot_min": [
+    -0.38,
+    0.0,
+    -0.14
+   ],
+   "bounds_godot_max": [
+    0.38,
+    1.136,
+    0.462
+   ],
+   "tris": 96,
+   "origin": "ground centre",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [],
+   "notes": "Satellite dish on a short pole."
+  },
+  {
+   "id": "ac_unit",
+   "file": "ac_unit.glb",
+   "replaces": "Building.cell AC box (roll%3==0)",
+   "kind": "wall_prop",
+   "dims_m": [
+    0.8,
+    0.59,
+    0.306
+   ],
+   "bounds_godot_min": [
+    -0.4,
+    0.0,
+    -0.0
+   ],
+   "bounds_godot_max": [
+    0.4,
+    0.59,
+    0.306
+   ],
+   "tris": 164,
+   "origin": "back face bottom centre",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [],
+   "notes": "Origin = bottom centre of its BACK face (y=0 = wall). Place on the wall plane."
+  },
+  {
+   "id": "chunk_slab_l",
+   "file": "chunk_slab_l.glb",
+   "replaces": "Building._shatter debris",
+   "kind": "debris",
+   "dims_m": [
+    1.2,
+    0.94,
+    0.26
+   ],
+   "bounds_godot_min": [
+    -0.6,
+    -0.47,
+    -0.13
+   ],
+   "bounds_godot_max": [
+    0.6,
+    0.47,
+    0.13
+   ],
+   "tris": 44,
+   "origin": "bbox centre",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Debris piece, origin at bbox centre. Wall marker face, brick broken edges."
+  },
+  {
+   "id": "chunk_slab_m",
+   "file": "chunk_slab_m.glb",
+   "replaces": "Building._shatter debris",
+   "kind": "debris",
+   "dims_m": [
+    0.8,
+    0.7,
+    0.2
+   ],
+   "bounds_godot_min": [
+    -0.4,
+    -0.35,
+    -0.1
+   ],
+   "bounds_godot_max": [
+    0.4,
+    0.35,
+    0.1
+   ],
+   "tris": 24,
+   "origin": "bbox centre",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff"
+   ],
+   "notes": "Debris piece, origin at bbox centre. Wall marker face, brick broken edges."
+  },
+  {
+   "id": "chunk_slab_s",
+   "file": "chunk_slab_s.glb",
+   "replaces": "Building._shatter debris",
+   "kind": "debris",
+   "dims_m": [
+    0.44,
+    0.42,
+    0.25
+   ],
+   "bounds_godot_min": [
+    -0.22,
+    -0.21,
+    -0.125
+   ],
+   "bounds_godot_max": [
+    0.22,
+    0.21,
+    0.125
+   ],
+   "tris": 28,
+   "origin": "bbox centre",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff"
+   ],
+   "notes": "Debris piece, origin at bbox centre. Wall marker face, brick broken edges."
+  },
+  {
+   "id": "chunk_band",
+   "file": "chunk_band.glb",
+   "replaces": "Building._shatter debris",
+   "kind": "debris",
+   "dims_m": [
+    1.0,
+    0.56,
+    0.24
+   ],
+   "bounds_godot_min": [
+    -0.5,
+    -0.28,
+    -0.12
+   ],
+   "bounds_godot_max": [
+    0.5,
+    0.28,
+    0.12
+   ],
+   "tris": 64,
+   "origin": "bbox centre",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Debris piece, origin at bbox centre. Wall marker face, brick broken edges."
+  },
+  {
+   "id": "chunk_corner",
+   "file": "chunk_corner.glb",
+   "replaces": "Building._shatter debris",
+   "kind": "debris",
+   "dims_m": [
+    0.78,
+    0.66,
+    0.7
+   ],
+   "bounds_godot_min": [
+    -0.39,
+    -0.33,
+    -0.35
+   ],
+   "bounds_godot_max": [
+    0.39,
+    0.33,
+    0.35
+   ],
+   "tris": 32,
+   "origin": "bbox centre",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "ff00ff",
+    "00ffff"
+   ],
+   "notes": "Debris piece, origin at bbox centre. Wall marker face, brick broken edges."
+  },
+  {
+   "id": "chunk_lintel",
+   "file": "chunk_lintel.glb",
+   "replaces": "Building._shatter debris",
+   "kind": "debris",
+   "dims_m": [
+    0.9,
+    0.32,
+    0.24
+   ],
+   "bounds_godot_min": [
+    -0.45,
+    -0.16,
+    -0.12
+   ],
+   "bounds_godot_max": [
+    0.45,
+    0.16,
+    0.12
+   ],
+   "tris": 56,
+   "origin": "bbox centre",
+   "front": "+Z (Godot)",
+   "tint_markers_used": [
+    "00ffff"
+   ],
+   "notes": "Debris piece, origin at bbox centre. Wall marker face, brick broken edges."
+  }
+ ]
+}
